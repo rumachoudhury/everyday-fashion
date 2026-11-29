@@ -207,6 +207,18 @@ function App() {
         >
           Journal
         </button>
+        <button
+          className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
+          onClick={() => navigate("about")}
+        >
+          About
+        </button>
+        <button
+          className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
+          onClick={() => navigate("contact")}
+        >
+          Contact
+        </button>
       </nav>
       <div className="col-start-3 flex items-center justify-self-end gap-1">
         <button
@@ -242,9 +254,9 @@ function App() {
         Objects for considered living.
       </p>
       <div className="flex justify-self-end gap-5 max-sm:justify-self-center">
-        <button className="text-[12px]">Instagram</button>
-        <button className="text-[12px]">Pinterest</button>
-        <button className="text-[12px]">Terms</button>
+        <button className="text-[12px]" onClick={() => navigate("story")}>Journal</button>
+        <button className="text-[12px]" onClick={() => navigate("about")}>About</button>
+        <button className="text-[12px]" onClick={() => navigate("contact")}>Contact</button>
       </div>
     </footer>
   );
@@ -604,6 +616,32 @@ function App() {
     </section>
   );
 
+  const About = () => (
+    <>
+      <section className="grid min-h-[620px] grid-cols-[55%_45%] bg-[#ebece5] max-md:grid-cols-1">
+        <div className="flex flex-col justify-center px-[10%] py-20 max-sm:px-6">
+          <p className="mb-5 text-[11px] font-semibold uppercase tracking-[.18em]">Since 2026</p>
+          <h1 className="font-[Manrope] text-[clamp(48px,7vw,88px)] leading-[.95] font-medium tracking-[-.06em]">Less noise.<br /><em className="font-[Newsreader]">More meaning.</em></h1>
+          <p className="mt-8 max-w-[480px] text-[17px] leading-8 text-[#62665f]">Everyday Fashion creates considered pieces for real life. We focus on thoughtful proportions, tactile materials, and a restrained palette that feels current without chasing trends.</p>
+        </div>
+        <img className="h-full min-h-[620px] object-cover max-md:min-h-[480px] max-sm:min-h-[420px]" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85" alt="Everyday Fashion studio and showroom" />
+      </section>
+      <section className="grid grid-cols-3 gap-px bg-[#dedfd8] px-[4.5%] py-[120px] max-md:grid-cols-1">
+        {[['01', 'Considered design', 'Every piece begins with purpose: comfort, utility, and a form that works beyond seasons.'], ['02', 'Honest materials', 'We choose materials for how they feel, wear, and age—favoring quality over excess.'], ['03', 'Smaller footprint', 'We make in limited quantities and prioritize longevity, repair, and reduced waste.']].map(([number, title, copy]) => <div key={number} className="min-h-[280px] bg-[#f7f7f3] p-10"><p className="mb-16 text-[11px]">{number}</p><h2 className="mb-4 text-[24px] tracking-[-.03em]">{title}</h2><p className="max-w-[300px] leading-7 text-[#62665f]">{copy}</p></div>)}
+      </section>
+    </>
+  );
+
+  const Contact = () => (
+    <section className="grid min-h-[720px] grid-cols-[42%_58%] bg-[#f7f7f3] max-md:grid-cols-1">
+      <div className="bg-[#dfe2d7] px-[10%] py-20 max-sm:px-6"><p className="mb-5 text-[11px] font-semibold uppercase tracking-[.18em]">Contact</p><h1 className="font-[Manrope] text-[clamp(48px,6vw,76px)] leading-none tracking-[-.06em]">Let’s talk.</h1><p className="mt-8 max-w-[360px] leading-7 text-[#62665f]">Questions about an order, sizing, or collaboration? Our studio team usually replies within two business days.</p><div className="mt-16 space-y-5 text-[13px]"><p>hello@everyday-fashion.com</p><p>+1 212 555 0148</p><p>Brooklyn, New York</p></div></div>
+      <form className="flex flex-col justify-center px-[10%] py-16 max-sm:px-6" onSubmit={(event) => { event.preventDefault(); alert("Thank you. Our team will be in touch soon."); }}>
+        <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1"><input required className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none" placeholder="Name"/><input required className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none" type="email" placeholder="Email"/><select className="col-span-2 h-14 border-b border-[#bfc2b8] bg-transparent outline-none max-sm:col-span-1" required defaultValue=""><option value="" disabled>How can we help?</option><option>Order support</option><option>Product question</option><option>Press or collaboration</option><option>Other</option></select><textarea required className="col-span-2 min-h-36 resize-none border-b border-[#bfc2b8] bg-transparent pt-5 outline-none max-sm:col-span-1" placeholder="Message" /></div>
+        <button className="mt-8 h-[54px] w-full max-w-[220px] bg-[#171916] text-[12px] uppercase tracking-[.1em] text-white" type="submit">Send message</button>
+      </form>
+    </section>
+  );
+
   const Checkout = () => (
     <section className="min-h-[700px] px-[4.5%] py-20 max-sm:px-4">
       <div className="mb-12">
@@ -697,6 +735,8 @@ function App() {
         {page === "home" && <Home />}
         {page === "shop" && <ShopSection />}
         {page === "story" && <Story />}
+        {page === "about" && <About />}
+        {page === "contact" && <Contact />}
         {page === "product" && <ProductPage />}
         {page === "cart" && <Cart />}
         {page === "checkout" && <Checkout />}

@@ -10,6 +10,8 @@ A modern, responsive fashion storefront built with React, TypeScript, Vite, and 
 - **Journal**: brand story page
 - **Cart**: item management and order summary
 - **Checkout**: demo shipping and payment form
+- **About**: brand story, design values, and responsible production principles
+- **Contact**: studio information and a contact form
 
 ## Development
 
