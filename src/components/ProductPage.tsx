@@ -48,7 +48,7 @@ export function ProductPage({
       <section className="grid min-h-[720px] grid-cols-2 bg-[#f7f7f3] max-md:grid-cols-1">
         <div className="min-h-[720px] bg-[#dfe2d7] max-md:min-h-[520px] max-sm:min-h-[430px]">
           <img
-            className="h-full object-cover mix-blend-multiply"
+            className="image-reveal h-full object-cover mix-blend-multiply"
             src={product.image}
             alt={product.name}
           />
