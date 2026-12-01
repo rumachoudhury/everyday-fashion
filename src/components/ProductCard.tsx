@@ -28,7 +28,7 @@ export function ProductCard({
   };
 
   return (
-    <article className="group">
+    <article className="group card-enter transition-transform duration-500 ease-out hover:-translate-y-2">
       <button
         className="relative aspect-[4/5] w-full overflow-hidden text-left"
         style={{ backgroundColor: product.color }}

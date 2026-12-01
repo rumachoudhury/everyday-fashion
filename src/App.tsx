@@ -734,7 +734,7 @@ function App() {
           },
         }}
       />
-      <main>
+      <main className="page-enter">
         {page === "home" && <Home />}
         {page === "shop" && <ShopSection />}
         {page === "story" && <Story />}
