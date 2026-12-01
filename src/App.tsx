@@ -497,7 +497,10 @@ function App() {
           </strong>
           <button
             className="mt-2 text-[11px] underline"
-            onClick={() => setCart((current) => [...current, product.id])}
+            onClick={() => {
+              setCart((current) => [...current, product.id]);
+              toast.success(`${product.name} added to bag`);
+            }}
           >
             Add
           </button>
@@ -599,9 +602,10 @@ function App() {
             </button>
             <button
               className="h-[54px] flex-1 max-w-[260px] bg-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-white"
-              onClick={() =>
-                setCart((current) => [...current, activeProduct.id])
-              }
+              onClick={() => {
+                setCart((current) => [...current, activeProduct.id]);
+                toast.success(`${activeProduct.name} added to bag`);
+              }}
             >
               Add to bag
             </button>
