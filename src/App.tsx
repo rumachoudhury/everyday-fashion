@@ -137,6 +137,8 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [page, setPage] = useState("home");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [wishlist, setWishlist] = useState<number[]>([]);
+  const [signedIn, setSignedIn] = useState(false);
   const categories = ["All", "Sneakers", "Outerwear", "Accessories"];
 
   const navigate = (nextPage: string) => {
@@ -229,6 +231,25 @@ function App() {
           <Icon name="search" />
         </button>
         <button
+          className="relative grid h-10 w-10 place-items-center"
+          aria-label={`Wishlist with ${wishlist.length} items`}
+          onClick={() => navigate("wishlist")}
+        >
+          <Icon name="heart" size={19} />
+          {wishlist.length > 0 && (
+            <span className="absolute right-0 top-0 grid h-[16px] w-[16px] place-items-center rounded-full bg-[#171916] text-[9px] text-white">
+              {wishlist.length}
+            </span>
+          )}
+        </button>
+        <button
+          className="grid h-10 w-10 place-items-center text-[11px] uppercase tracking-[.08em]"
+          aria-label="Account"
+          onClick={() => navigate("account")}
+        >
+          {signedIn ? "AC" : "ME"}
+        </button>
+        <button
           className="flex h-10 items-center gap-1.5"
           aria-label={`Shopping bag with ${cart.length} items`}
           onClick={() => navigate("cart")}
@@ -254,9 +275,15 @@ function App() {
         Objects for considered living.
       </p>
       <div className="flex justify-self-end gap-5 max-sm:justify-self-center">
-        <button className="text-[12px]" onClick={() => navigate("story")}>Journal</button>
-        <button className="text-[12px]" onClick={() => navigate("about")}>About</button>
-        <button className="text-[12px]" onClick={() => navigate("contact")}>Contact</button>
+        <button className="text-[12px]" onClick={() => navigate("story")}>
+          Journal
+        </button>
+        <button className="text-[12px]" onClick={() => navigate("about")}>
+          About
+        </button>
+        <button className="text-[12px]" onClick={() => navigate("contact")}>
+          Contact
+        </button>
       </div>
     </footer>
   );
@@ -446,6 +473,18 @@ function App() {
           >
             Add
           </button>
+          <button
+            className="mt-1 text-[11px] underline"
+            onClick={() =>
+              setWishlist((current) =>
+                current.includes(product.id)
+                  ? current.filter((id) => id !== product.id)
+                  : [...current, product.id],
+              )
+            }
+          >
+            {wishlist.includes(product.id) ? "Saved" : "Save"}
+          </button>
         </div>
       </div>
     </article>
@@ -512,6 +551,20 @@ function App() {
           </p>
           <div className="mt-8 flex items-center gap-6">
             <strong className="text-[20px]">${activeProduct.price}</strong>
+            <button
+              className="h-[54px] flex-1 max-w-[260px] border border-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-white"
+              onClick={() =>
+                setWishlist((current) =>
+                  current.includes(activeProduct.id)
+                    ? current.filter((id) => id !== activeProduct.id)
+                    : [...current, activeProduct.id],
+                )
+              }
+            >
+              {wishlist.includes(activeProduct.id)
+                ? "Remove from wishlist"
+                : "Add to wishlist"}
+            </button>
             <button
               className="h-[54px] flex-1 max-w-[260px] bg-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-white"
               onClick={() =>
@@ -620,24 +673,117 @@ function App() {
     <>
       <section className="grid min-h-[620px] grid-cols-[55%_45%] bg-[#ebece5] max-md:grid-cols-1">
         <div className="flex flex-col justify-center px-[10%] py-20 max-sm:px-6">
-          <p className="mb-5 text-[11px] font-semibold uppercase tracking-[.18em]">Since 2026</p>
-          <h1 className="font-[Manrope] text-[clamp(48px,7vw,88px)] leading-[.95] font-medium tracking-[-.06em]">Less noise.<br /><em className="font-[Newsreader]">More meaning.</em></h1>
-          <p className="mt-8 max-w-[480px] text-[17px] leading-8 text-[#62665f]">Everyday Fashion creates considered pieces for real life. We focus on thoughtful proportions, tactile materials, and a restrained palette that feels current without chasing trends.</p>
+          <p className="mb-5 text-[11px] font-semibold uppercase tracking-[.18em]">
+            Since 2026
+          </p>
+          <h1 className="font-[Manrope] text-[clamp(48px,7vw,88px)] leading-[.95] font-medium tracking-[-.06em]">
+            Less noise.
+            <br />
+            <em className="font-[Newsreader]">More meaning.</em>
+          </h1>
+          <p className="mt-8 max-w-[480px] text-[17px] leading-8 text-[#62665f]">
+            Everyday Fashion creates considered pieces for real life. We focus
+            on thoughtful proportions, tactile materials, and a restrained
+            palette that feels current without chasing trends.
+          </p>
         </div>
-        <img className="h-full min-h-[620px] object-cover max-md:min-h-[480px] max-sm:min-h-[420px]" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85" alt="Everyday Fashion studio and showroom" />
+        <img
+          className="h-full min-h-[620px] object-cover max-md:min-h-[480px] max-sm:min-h-[420px]"
+          src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85"
+          alt="Everyday Fashion studio and showroom"
+        />
       </section>
       <section className="grid grid-cols-3 gap-px bg-[#dedfd8] px-[4.5%] py-[120px] max-md:grid-cols-1">
-        {[['01', 'Considered design', 'Every piece begins with purpose: comfort, utility, and a form that works beyond seasons.'], ['02', 'Honest materials', 'We choose materials for how they feel, wear, and age—favoring quality over excess.'], ['03', 'Smaller footprint', 'We make in limited quantities and prioritize longevity, repair, and reduced waste.']].map(([number, title, copy]) => <div key={number} className="min-h-[280px] bg-[#f7f7f3] p-10"><p className="mb-16 text-[11px]">{number}</p><h2 className="mb-4 text-[24px] tracking-[-.03em]">{title}</h2><p className="max-w-[300px] leading-7 text-[#62665f]">{copy}</p></div>)}
+        {[
+          [
+            "01",
+            "Considered design",
+            "Every piece begins with purpose: comfort, utility, and a form that works beyond seasons.",
+          ],
+          [
+            "02",
+            "Honest materials",
+            "We choose materials for how they feel, wear, and age—favoring quality over excess.",
+          ],
+          [
+            "03",
+            "Smaller footprint",
+            "We make in limited quantities and prioritize longevity, repair, and reduced waste.",
+          ],
+        ].map(([number, title, copy]) => (
+          <div key={number} className="min-h-[280px] bg-[#f7f7f3] p-10">
+            <p className="mb-16 text-[11px]">{number}</p>
+            <h2 className="mb-4 text-[24px] tracking-[-.03em]">{title}</h2>
+            <p className="max-w-[300px] leading-7 text-[#62665f]">{copy}</p>
+          </div>
+        ))}
       </section>
     </>
   );
 
   const Contact = () => (
     <section className="grid min-h-[720px] grid-cols-[42%_58%] bg-[#f7f7f3] max-md:grid-cols-1">
-      <div className="bg-[#dfe2d7] px-[10%] py-20 max-sm:px-6"><p className="mb-5 text-[11px] font-semibold uppercase tracking-[.18em]">Contact</p><h1 className="font-[Manrope] text-[clamp(48px,6vw,76px)] leading-none tracking-[-.06em]">Let’s talk.</h1><p className="mt-8 max-w-[360px] leading-7 text-[#62665f]">Questions about an order, sizing, or collaboration? Our studio team usually replies within two business days.</p><div className="mt-16 space-y-5 text-[13px]"><p>hello@everyday-fashion.com</p><p>+1 212 555 0148</p><p>Brooklyn, New York</p></div></div>
-      <form className="flex flex-col justify-center px-[10%] py-16 max-sm:px-6" onSubmit={(event) => { event.preventDefault(); alert("Thank you. Our team will be in touch soon."); }}>
-        <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1"><input required className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none" placeholder="Name"/><input required className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none" type="email" placeholder="Email"/><select className="col-span-2 h-14 border-b border-[#bfc2b8] bg-transparent outline-none max-sm:col-span-1" required defaultValue=""><option value="" disabled>How can we help?</option><option>Order support</option><option>Product question</option><option>Press or collaboration</option><option>Other</option></select><textarea required className="col-span-2 min-h-36 resize-none border-b border-[#bfc2b8] bg-transparent pt-5 outline-none max-sm:col-span-1" placeholder="Message" /></div>
-        <button className="mt-8 h-[54px] w-full max-w-[220px] bg-[#171916] text-[12px] uppercase tracking-[.1em] text-white" type="submit">Send message</button>
+      <div className="bg-[#dfe2d7] px-[10%] py-20 max-sm:px-6">
+        <p className="mb-5 text-[11px] font-semibold uppercase tracking-[.18em]">
+          Contact
+        </p>
+        <h1 className="font-[Manrope] text-[clamp(48px,6vw,76px)] leading-none tracking-[-.06em]">
+          Let’s talk.
+        </h1>
+        <p className="mt-8 max-w-[360px] leading-7 text-[#62665f]">
+          Questions about an order, sizing, or collaboration? Our studio team
+          usually replies within two business days.
+        </p>
+        <div className="mt-16 space-y-5 text-[13px]">
+          <p>hello@everyday-fashion.com</p>
+          <p>+1 212 555 0148</p>
+          <p>Brooklyn, New York</p>
+        </div>
+      </div>
+      <form
+        className="flex flex-col justify-center px-[10%] py-16 max-sm:px-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          alert("Thank you. Our team will be in touch soon.");
+        }}
+      >
+        <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
+          <input
+            required
+            className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+            placeholder="Name"
+          />
+          <input
+            required
+            className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+            type="email"
+            placeholder="Email"
+          />
+          <select
+            className="col-span-2 h-14 border-b border-[#bfc2b8] bg-transparent outline-none max-sm:col-span-1"
+            required
+            defaultValue=""
+          >
+            <option value="" disabled>
+              How can we help?
+            </option>
+            <option>Order support</option>
+            <option>Product question</option>
+            <option>Press or collaboration</option>
+            <option>Other</option>
+          </select>
+          <textarea
+            required
+            className="col-span-2 min-h-36 resize-none border-b border-[#bfc2b8] bg-transparent pt-5 outline-none max-sm:col-span-1"
+            placeholder="Message"
+          />
+        </div>
+        <button
+          className="mt-8 h-[54px] w-full max-w-[220px] bg-[#171916] text-[12px] uppercase tracking-[.1em] text-white"
+          type="submit"
+        >
+          Send message
+        </button>
       </form>
     </section>
   );
@@ -709,6 +855,157 @@ function App() {
     </section>
   );
 
+  const Wishlist = () => (
+    <section className="min-h-[650px] px-[4.5%] py-20 max-sm:px-4">
+      <div className="mb-12">
+        <p className="mb-3 text-[11px] uppercase tracking-[.18em]">
+          Your saved edit
+        </p>
+        <h1 className="font-[Manrope] text-[clamp(42px,6vw,72px)] leading-none tracking-[-.05em]">
+          Wishlist
+        </h1>
+      </div>
+      {wishlist.length === 0 ? (
+        <div className="grid min-h-[300px] place-items-center text-center">
+          <div>
+            <p className="mb-6 text-[#62665f]">
+              You haven’t saved any pieces yet.
+            </p>
+            <button
+              className="h-[54px] bg-[#171916] px-8 text-[12px] uppercase tracking-[.1em] text-white"
+              onClick={() => navigate("shop")}
+            >
+              Explore the collection
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-x-4 gap-y-10 max-md:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-x-2">
+          {wishlist.map((id) => {
+            const product = products.find((item) => item.id === id)!;
+            return (
+              <article key={id}>
+                <button
+                  className="relative aspect-[4/5] w-full overflow-hidden"
+                  onClick={() => openProduct(product)}
+                >
+                  <img
+                    className="h-full object-cover mix-blend-multiply"
+                    src={product.image}
+                    alt={product.name}
+                  />
+                </button>
+                <div className="flex justify-between pt-3">
+                  <button
+                    className="text-left"
+                    onClick={() => openProduct(product)}
+                  >
+                    <h3 className="font-medium">{product.name}</h3>
+                    <p className="mt-1 text-[12px] text-[#858880]">
+                      {product.category}
+                    </p>
+                  </button>
+                  <div className="text-right">
+                    <strong>${product.price}</strong>
+                    <button
+                      className="mt-3 block text-[11px] underline"
+                      onClick={() =>
+                        setWishlist((current) =>
+                          current.filter((item) => item !== id),
+                        )
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+
+  const Account = () => (
+    <section className="grid min-h-[650px] grid-cols-[42%_58%] bg-[#f7f7f3] max-md:grid-cols-1">
+      <div className="flex flex-col justify-center bg-[#dfe2d7] px-[10%] py-16">
+        <p className="mb-4 text-[11px] uppercase tracking-[.18em]">
+          Everyday account
+        </p>
+        <h1 className="font-[Manrope] text-[clamp(42px,6vw,72px)] leading-none tracking-[-.06em]">
+          {signedIn ? "Welcome back." : "Welcome."}
+        </h1>
+        <p className="mt-6 max-w-[360px] leading-7 text-[#62665f]">
+          {signedIn
+            ? "Manage your saved pieces, orders, and personal details."
+            : "Sign in to view orders, save favorites, and make checkout faster."}
+        </p>
+      </div>
+      {signedIn ? (
+        <div className="flex flex-col justify-center px-[10%] py-16 max-sm:px-6">
+          <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
+            <button
+              className="min-h-36 border border-[#dedfd8] p-6 text-left"
+              onClick={() => navigate("wishlist")}
+            >
+              <span className="mb-8 block text-[11px]">01</span>
+              <strong>Wishlist</strong>
+              <p className="mt-2 text-[13px] text-[#858880]">
+                {wishlist.length} saved pieces
+              </p>
+            </button>
+            <button
+              className="min-h-36 border border-[#dedfd8] p-6 text-left"
+              onClick={() => navigate("cart")}
+            >
+              <span className="mb-8 block text-[11px]">02</span>
+              <strong>Shopping bag</strong>
+              <p className="mt-2 text-[13px] text-[#858880]">
+                {cart.length} items
+              </p>
+            </button>
+          </div>
+          <button
+            className="mt-8 self-start text-[12px] underline"
+            onClick={() => setSignedIn(false)}
+          >
+            Sign out
+          </button>
+        </div>
+      ) : (
+        <form
+          className="flex flex-col justify-center px-[10%] py-16 max-sm:px-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSignedIn(true);
+          }}
+        >
+          <div className="grid gap-5">
+            <input
+              required
+              className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+              type="email"
+              placeholder="Email address"
+            />
+            <input
+              required
+              className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+              type="password"
+              placeholder="Password"
+            />
+          </div>
+          <button
+            className="mt-8 h-[54px] max-w-[220px] bg-[#171916] text-[12px] uppercase tracking-[.1em] text-white"
+            type="submit"
+          >
+            Sign in
+          </button>
+        </form>
+      )}
+    </section>
+  );
+
   return (
     <div className="min-h-screen overflow-hidden text-[#171916]">
       <Header />
@@ -740,6 +1037,8 @@ function App() {
         {page === "product" && <ProductPage />}
         {page === "cart" && <Cart />}
         {page === "checkout" && <Checkout />}
+        {page === "wishlist" && <Wishlist />}
+        {page === "account" && <Account />}
       </main>
       <Footer />
     </div>
