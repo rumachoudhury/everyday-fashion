@@ -31,7 +31,7 @@ export function Header({
 }: HeaderProps) {
   return (
     <>
-      <header className="relative z-30 grid h-[82px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#dedfd8] bg-[#f7f7f3] px-[4.5%] max-md:h-[68px] max-md:px-4">
+      <header className="sticky top-0 z-30 grid h-[82px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#dedfd8]/80 bg-[#f7f7f3]/95 px-[4.5%] backdrop-blur-xl max-md:h-[68px] max-md:px-4">
         <button
           className="grid h-10 w-10 place-items-center md:hidden"
           aria-label="Open menu"
@@ -40,13 +40,16 @@ export function Header({
           <Icon name="menu" />
         </button>
         <button
-          className="col-start-2 font-[Manrope] text-[21px] font-semibold tracking-[.18em]"
+          className="relative col-start-1 row-start-1 justify-self-start font-[Manrope] text-[21px] font-semibold tracking-[.18em] transition-opacity hover:opacity-60 max-md:col-start-2 max-md:justify-self-center"
           onClick={() => onNavigate("home")}
         >
-          EVERYDAY<span className="align-top text-[8px]">®</span>
+          EVERYDAY
+          <span className="absolute -right-2 -top-1 text-[7px] tracking-normal">
+            ®
+          </span>
         </button>
         <nav
-          className={`fixed inset-y-0 left-0 z-50 flex w-[86%] flex-col gap-7 bg-[#f7f7f3] px-9 pt-24 shadow-2xl transition-transform duration-300 md:static md:z-auto md:w-auto md:flex-row md:items-center md:bg-transparent md:p-0 md:shadow-none ${menuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
+          className={`fixed inset-y-0 left-0 z-50 flex w-[86%] flex-col gap-8 bg-[#f7f7f3] px-9 pt-24 shadow-[20px_0_60px_rgba(23,25,22,.12)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] md:static md:z-auto md:w-auto md:flex-row md:items-center md:gap-7 md:bg-transparent md:p-0 md:shadow-none ${menuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
           aria-label="Main navigation"
         >
           <button
@@ -57,46 +60,51 @@ export function Header({
             <Icon name="close" />
           </button>
           <button
-            className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
+            className="group relative text-left text-[22px] uppercase tracking-[.08em] md:text-[12px]"
             onClick={() => onNavigate("shop")}
           >
             New arrivals
+            <span className="absolute left-0 -bottom-1 h-[2px] w-full scale-x-0 transform bg-[#171916] transition-transform duration-300 group-hover:scale-x-100" />
           </button>
           <button
-            className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
+            className="group relative text-left text-[22px] uppercase tracking-[.08em] md:text-[12px]"
             onClick={() => onNavigate("shop")}
           >
             Shop
+            <span className="absolute left-0 -bottom-1 h-[2px] w-full scale-x-0 transform bg-[#171916] transition-transform duration-300 group-hover:scale-x-100" />
           </button>
           <button
-            className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
+            className="group relative text-left text-[22px] uppercase tracking-[.08em] md:text-[12px]"
             onClick={() => onNavigate("story")}
           >
             Journal
+            <span className="absolute left-0 -bottom-1 h-[2px] w-full scale-x-0 transform bg-[#171916] transition-transform duration-300 group-hover:scale-x-100" />
           </button>
           <button
-            className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
+            className="group relative text-left text-[22px] uppercase tracking-[.08em] md:text-[12px]"
             onClick={() => onNavigate("about")}
           >
             About
+            <span className="absolute left-0 -bottom-1 h-[2px] w-full scale-x-0 transform bg-[#171916] transition-transform duration-300 group-hover:scale-x-100" />
           </button>
           <button
-            className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
+            className="group relative text-left text-[22px] uppercase tracking-[.08em] md:text-[12px]"
             onClick={() => onNavigate("contact")}
           >
             Contact
+            <span className="absolute left-0 -bottom-1 h-[2px] w-full scale-x-0 transform bg-[#171916] transition-transform duration-300 group-hover:scale-x-100" />
           </button>
         </nav>
         <div className="col-start-3 flex items-center justify-self-end gap-1">
           <button
-            className="grid h-10 w-10 place-items-center"
+            className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-[#171916]/5"
             aria-label="Search"
             onClick={onSearchToggle}
           >
             <Icon name="search" />
           </button>
           <button
-            className="relative grid h-10 w-10 place-items-center"
+            className="relative grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-[#171916]/5"
             aria-label={`Wishlist with ${wishlistCount} items`}
             onClick={() => onNavigate("wishlist")}
           >
@@ -108,7 +116,7 @@ export function Header({
             )}
           </button>
           <button
-            className="grid h-10 w-10 place-items-center text-[11px] uppercase tracking-[.08em]"
+            className="grid h-10 w-10 place-items-center rounded-full text-[11px] uppercase tracking-[.08em] transition-colors hover:bg-[#171916]/5"
             aria-label="Account"
             onClick={() => onNavigate("account")}
           >
@@ -127,7 +135,7 @@ export function Header({
         </div>
       </header>
       {searchOpen && (
-        <div className="absolute z-20 flex h-[68px] w-full items-center gap-3 border-b border-[#dedfd8] bg-white px-[4.5%]">
+        <div className="sticky top-[82px] z-20 flex h-[68px] w-full items-center gap-3 border-b border-[#dedfd8] bg-white/95 px-[4.5%] backdrop-blur-xl max-md:top-[68px]">
           <Icon name="search" />
           <input
             autoFocus
@@ -141,6 +149,13 @@ export function Header({
             <Icon name="close" />
           </button>
         </div>
+      )}
+      {menuOpen && (
+        <button
+          className="fixed inset-0 z-40 bg-[#171916]/20 backdrop-blur-sm md:hidden"
+          aria-label="Close navigation"
+          onClick={onMenuClose}
+        />
       )}
     </>
   );
