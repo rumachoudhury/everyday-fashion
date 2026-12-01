@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Product = {
   id: number;
@@ -137,7 +137,15 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [page, setPage] = useState("home");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
-  const [wishlist, setWishlist] = useState<number[]>([]);
+  const [wishlist, setWishlist] = useState<number[]>(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("everyday-wishlist") ?? "[]",
+      ) as number[];
+    } catch {
+      return [];
+    }
+  });
   const [signedIn, setSignedIn] = useState(false);
   const categories = ["All", "Sneakers", "Outerwear", "Accessories"];
 
@@ -1005,6 +1013,10 @@ function App() {
       )}
     </section>
   );
+
+  useEffect(() => {
+    localStorage.setItem("everyday-wishlist", JSON.stringify(wishlist));
+  }, [wishlist]);
 
   return (
     <div className="min-h-screen overflow-hidden text-[#171916]">
