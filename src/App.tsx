@@ -147,6 +147,7 @@ function App() {
     }
   });
   const [signedIn, setSignedIn] = useState(false);
+  const [toast, setToast] = useState("");
   const categories = ["All", "Sneakers", "Outerwear", "Accessories"];
 
   const navigate = (nextPage: string) => {
@@ -172,6 +173,11 @@ function App() {
       total + (products.find((product) => product.id === id)?.price ?? 0),
     0,
   );
+
+  const showToast = (message: string) => {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 2400);
+  };
 
   const Header = () => (
     <header className="relative z-30 grid h-[82px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#dedfd8] bg-[#f7f7f3] px-[4.5%] max-md:h-[68px] max-md:px-4">
@@ -268,6 +274,25 @@ function App() {
           </span>
         </button>
       </div>
+      {searchOpen && (
+        <div className="absolute z-20 flex h-[68px] w-full items-center gap-3 border-b border-[#dedfd8] bg-white px-[4.5%]">
+          <Icon name="search" />
+          <input
+            autoFocus
+            className="flex-1 border-0 outline-0"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search the collection"
+            aria-label="Search products"
+          />
+          <button
+            onClick={() => setSearchOpen(false)}
+            aria-label="Close search"
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+      )}
     </header>
   );
 
@@ -483,13 +508,17 @@ function App() {
           </button>
           <button
             className="mt-1 text-[11px] underline"
-            onClick={() =>
+            onClick={() => {
+              const isSaved = wishlist.includes(product.id);
               setWishlist((current) =>
-                current.includes(product.id)
+                isSaved
                   ? current.filter((id) => id !== product.id)
                   : [...current, product.id],
-              )
-            }
+              );
+              showToast(
+                isSaved ? "Removed from wishlist" : `${product.name} saved`,
+              );
+            }}
           >
             {wishlist.includes(product.id) ? "Saved" : "Save"}
           </button>
@@ -560,7 +589,7 @@ function App() {
           <div className="mt-8 flex items-center gap-6">
             <strong className="text-[20px]">${activeProduct.price}</strong>
             <button
-              className="h-[54px] flex-1 max-w-[260px] border border-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-white"
+              className="h-[54px] flex-1 max-w-[260px] border border-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-[#171916]"
               onClick={() =>
                 setWishlist((current) =>
                   current.includes(activeProduct.id)
@@ -1021,23 +1050,16 @@ function App() {
   return (
     <div className="min-h-screen overflow-hidden text-[#171916]">
       <Header />
-      {searchOpen && (
-        <div className="absolute z-20 flex h-[68px] w-full items-center gap-3 border-b border-[#dedfd8] bg-white px-[4.5%]">
-          <Icon name="search" />
-          <input
-            autoFocus
-            className="flex-1 border-0 outline-0"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search the collection"
-            aria-label="Search products"
-          />
-          <button
-            onClick={() => setSearchOpen(false)}
-            aria-label="Close search"
-          >
-            <Icon name="close" />
-          </button>
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-[100] flex items-center gap-3 bg-[#171916] px-5 py-4 text-[13px] text-white shadow-2xl max-sm:right-4 max-sm:bottom-4"
+        >
+          <span className="grid h-6 w-6 place-items-center rounded-full border border-white/40 text-[12px]">
+            ✓
+          </span>
+          <span>{toast}</span>
         </div>
       )}
       <main>
