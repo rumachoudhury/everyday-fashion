@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import { Toaster } from "react-hot-toast";
 import { Header } from "./components/Header";
 import { Icon } from "./components/Icon";
 import { ProductCard } from "./components/ProductCard";
 import { products } from "./data/products";
 import type { Product } from "./types";
+import { ProductPage } from "./components/ProductPage";
 
 function App() {
   const [category, setCategory] = useState("All");
@@ -271,109 +272,6 @@ function App() {
       </div>
     </section>
   );
-
-  const ProductPage = () =>
-    activeProduct && (
-      <>
-        <section className="grid min-h-[720px] grid-cols-2 bg-[#f7f7f3] max-md:grid-cols-1">
-          <div className="min-h-[720px] bg-[#dfe2d7] max-md:min-h-[520px] max-sm:min-h-[430px]">
-            <img
-              className="h-full object-cover mix-blend-multiply"
-              src={activeProduct.image}
-              alt={activeProduct.name}
-            />
-          </div>
-          <div className="flex flex-col justify-center px-[12%] py-16 max-sm:px-6">
-            <button
-              className="mb-10 self-start text-[11px] uppercase tracking-[.12em] underline"
-              onClick={() => navigate("shop")}
-            >
-              ← Back to shop
-            </button>
-            <p className="mb-3 text-[11px] uppercase tracking-[.18em]">
-              {activeProduct.category}
-            </p>
-            <h1 className="font-[Manrope] text-[clamp(42px,5vw,72px)] leading-none tracking-[-.05em]">
-              {activeProduct.name}
-            </h1>
-            <p className="mt-6 max-w-[440px] leading-7 text-[#62665f]">
-              Designed for everyday movement, with considered proportions and
-              enduring materials.
-            </p>
-            <div className="mt-8 flex items-center gap-6">
-              <strong className="text-[20px]">${activeProduct.price}</strong>
-              <button
-                className="h-[54px] flex-1 max-w-[260px] border border-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-[#171916]"
-                onClick={() =>
-                  setWishlist((current) =>
-                    current.includes(activeProduct.id)
-                      ? current.filter((id) => id !== activeProduct.id)
-                      : [...current, activeProduct.id],
-                  )
-                }
-              >
-                {wishlist.includes(activeProduct.id)
-                  ? "Remove from wishlist"
-                  : "Add to wishlist"}
-              </button>
-              <button
-                className="h-[54px] flex-1 max-w-[260px] bg-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-white"
-                onClick={() => {
-                  setCart((current) => [...current, activeProduct.id]);
-                  toast.success(`${activeProduct.name} added to bag`);
-                }}
-              >
-                Add to bag
-              </button>
-            </div>
-          </div>
-        </section>
-        <section className="px-[4.5%] pb-[120px] pt-[100px] max-sm:px-4 max-sm:pb-20 max-sm:pt-16">
-          <div className="mb-10 flex items-end justify-between">
-            <div>
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.18em]">
-                Complete the look
-              </p>
-              <h2 className="font-[Manrope] text-[clamp(38px,4vw,56px)] leading-none tracking-[-.05em]">
-                You may also like
-              </h2>
-            </div>
-            <button
-              className="text-[12px] uppercase tracking-[.1em] underline underline-offset-4"
-              onClick={() => navigate("shop")}
-            >
-              View all
-            </button>
-          </div>
-          <div className="grid grid-cols-4 gap-4 max-md:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-x-2">
-            {products
-              .filter((product) => product.id !== activeProduct.id)
-              .sort(
-                (a, b) =>
-                  Number(b.category === activeProduct.category) -
-                  Number(a.category === activeProduct.category),
-              )
-              .slice(0, 4)
-              .map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  wishlist={wishlist}
-                  onOpen={openProduct}
-                  onAdd={(item) => setCart((current) => [...current, item.id])}
-                  onToggleWishlist={(item) =>
-                    setWishlist((current) =>
-                      current.includes(item.id)
-                        ? current.filter((id) => id !== item.id)
-                        : [...current, item.id],
-                    )
-                  }
-                />
-              ))}
-          </div>
-        </section>
-      </>
-    );
 
   const Cart = () => (
     <section className="min-h-[650px] px-[4.5%] py-20 max-sm:px-4">
@@ -842,7 +740,24 @@ function App() {
         {page === "story" && <Story />}
         {page === "about" && <About />}
         {page === "contact" && <Contact />}
-        {page === "product" && <ProductPage />}
+        {page === "product" && activeProduct && (
+          <ProductPage
+            product={activeProduct}
+            products={products}
+            wishlist={wishlist}
+            onBack={() => navigate("shop")}
+            onViewAll={() => navigate("shop")}
+            onOpen={openProduct}
+            onAdd={(item) => setCart((current) => [...current, item.id])}
+            onToggleWishlist={(item) =>
+              setWishlist((current) =>
+                current.includes(item.id)
+                  ? current.filter((id) => id !== item.id)
+                  : [...current, item.id],
+              )
+            }
+          />
+        )}
         {page === "cart" && <Cart />}
         {page === "checkout" && <Checkout />}
         {page === "wishlist" && <Wishlist />}
