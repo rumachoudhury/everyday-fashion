@@ -1,134 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
-
-type Product = {
-  id: number;
-  name: string;
-  category: string;
-  price: number;
-  image: string;
-  badge?: string;
-  color: string;
-};
-
-const products: Product[] = [
-  {
-    id: 1,
-    name: "Aero Runner",
-    category: "Sneakers",
-    price: 148,
-    badge: "Best seller",
-    color: "#d8dfd7",
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: 2,
-    name: "Studio Carryall",
-    category: "Accessories",
-    price: 112,
-    color: "#d9d2c7",
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: 3,
-    name: "Essential Wool",
-    category: "Outerwear",
-    price: 220,
-    badge: "New",
-    color: "#c9c1b6",
-    image:
-      "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: 4,
-    name: "Form 01 Watch",
-    category: "Accessories",
-    price: 185,
-    color: "#d1d3d0",
-    image:
-      "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: 5,
-    name: "Court Low",
-    category: "Sneakers",
-    price: 132,
-    color: "#deddd5",
-    image:
-      "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: 6,
-    name: "Moss Field Bag",
-    category: "Accessories",
-    price: 96,
-    badge: "Limited",
-    color: "#bfc7b8",
-    image:
-      "https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&w=900&q=85",
-  },
-];
-
-const Icon = ({
-  name,
-  size = 20,
-}: {
-  name:
-    | "search"
-    | "bag"
-    | "arrow"
-    | "heart"
-    | "menu"
-    | "close"
-    | "minus"
-    | "plus";
-  size?: number;
-}) => {
-  const paths = {
-    search: (
-      <>
-        <circle cx="11" cy="11" r="6" />
-        <path d="m16 16 4 4" />
-      </>
-    ),
-    bag: (
-      <>
-        <path d="M5 8h14l-1 12H6L5 8Z" />
-        <path d="M9 9V6a3 3 0 0 1 6 0v3" />
-      </>
-    ),
-    arrow: (
-      <>
-        <path d="M5 12h14" />
-        <path d="m14 7 5 5-5 5" />
-      </>
-    ),
-    heart: (
-      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
-    ),
-    menu: <path d="M4 7h16M4 12h16M4 17h16" />,
-    close: <path d="m6 6 12 12M18 6 6 18" />,
-    minus: <path d="M5 12h14" />,
-    plus: <path d="M12 5v14M5 12h14" />,
-  };
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {paths[name]}
-    </svg>
-  );
-};
+import { Header } from "./components/Header";
+import { Icon } from "./components/Icon";
+import { ProductCard } from "./components/ProductCard";
+import { products } from "./data/products";
+import type { Product } from "./types";
 
 function App() {
   const [category, setCategory] = useState("All");
@@ -172,123 +48,6 @@ function App() {
     (total, id) =>
       total + (products.find((product) => product.id === id)?.price ?? 0),
     0,
-  );
-
-  const Header = () => (
-    <header className="relative z-30 grid h-[82px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#dedfd8] bg-[#f7f7f3] px-[4.5%] max-md:h-[68px] max-md:px-4">
-      <button
-        className="grid h-10 w-10 place-items-center md:hidden"
-        aria-label="Open menu"
-        onClick={() => setMenuOpen(true)}
-      >
-        <Icon name="menu" />
-      </button>
-      <button
-        className="col-start-2 font-[Manrope] text-[21px] font-semibold tracking-[.18em]"
-        onClick={() => navigate("home")}
-      >
-        EVERYDAY<span className="align-top text-[8px]">®</span>
-      </button>
-      <nav
-        className={`fixed inset-y-0 left-0 z-50 flex w-[86%] flex-col gap-7 bg-[#f7f7f3] px-9 pt-24 shadow-2xl transition-transform duration-300 md:static md:z-auto md:w-auto md:flex-row md:items-center md:bg-transparent md:p-0 md:shadow-none ${menuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
-        aria-label="Main navigation"
-      >
-        <button
-          className="absolute right-4 top-4 grid h-10 w-10 place-items-center md:hidden"
-          aria-label="Close menu"
-          onClick={() => setMenuOpen(false)}
-        >
-          <Icon name="close" />
-        </button>
-        <button
-          className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
-          onClick={() => navigate("shop")}
-        >
-          New arrivals
-        </button>
-        <button
-          className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
-          onClick={() => navigate("shop")}
-        >
-          Shop
-        </button>
-        <button
-          className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
-          onClick={() => navigate("story")}
-        >
-          Journal
-        </button>
-        <button
-          className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
-          onClick={() => navigate("about")}
-        >
-          About
-        </button>
-        <button
-          className="text-left text-[22px] uppercase tracking-[.08em] md:text-[13px]"
-          onClick={() => navigate("contact")}
-        >
-          Contact
-        </button>
-      </nav>
-      <div className="col-start-3 flex items-center justify-self-end gap-1">
-        <button
-          className="grid h-10 w-10 place-items-center"
-          aria-label="Search"
-          onClick={() => setSearchOpen((open) => !open)}
-        >
-          <Icon name="search" />
-        </button>
-        <button
-          className="relative grid h-10 w-10 place-items-center"
-          aria-label={`Wishlist with ${wishlist.length} items`}
-          onClick={() => navigate("wishlist")}
-        >
-          <Icon name="heart" size={19} />
-          {wishlist.length > 0 && (
-            <span className="absolute right-0 top-0 grid h-[16px] w-[16px] place-items-center rounded-full bg-[#171916] text-[9px] text-white">
-              {wishlist.length}
-            </span>
-          )}
-        </button>
-        <button
-          className="grid h-10 w-10 place-items-center text-[11px] uppercase tracking-[.08em]"
-          aria-label="Account"
-          onClick={() => navigate("account")}
-        >
-          {signedIn ? "AC" : "ME"}
-        </button>
-        <button
-          className="flex h-10 items-center gap-1.5"
-          aria-label={`Shopping bag with ${cart.length} items`}
-          onClick={() => navigate("cart")}
-        >
-          <Icon name="bag" />
-          <span className="grid h-[18px] w-[18px] place-items-center rounded-full bg-[#171916] text-[10px] text-white">
-            {cart.length}
-          </span>
-        </button>
-      </div>
-      {searchOpen && (
-        <div className="absolute z-20 flex h-[68px] w-full items-center gap-3 border-b border-[#dedfd8] bg-white px-[4.5%]">
-          <Icon name="search" />
-          <input
-            autoFocus
-            className="flex-1 border-0 outline-0"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search the collection"
-            aria-label="Search products"
-          />
-          <button
-            onClick={() => setSearchOpen(false)}
-            aria-label="Close search"
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-      )}
-    </header>
   );
 
   const Footer = () => (
@@ -462,67 +221,23 @@ function App() {
       </div>
       <div className="grid grid-cols-3 gap-x-4 gap-y-11 max-md:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-x-2">
         {visibleProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard
+            key={product.id}
+            product={product}
+            wishlist={wishlist}
+            onOpen={openProduct}
+            onAdd={(item) => setCart((current) => [...current, item.id])}
+            onToggleWishlist={(item) =>
+              setWishlist((current) =>
+                current.includes(item.id)
+                  ? current.filter((id) => id !== item.id)
+                  : [...current, item.id],
+              )
+            }
+          />
         ))}
       </div>
     </section>
-  );
-
-  const ProductCard = ({ product }: { product: Product }) => (
-    <article key={product.id} className="group">
-      <button
-        className="relative aspect-[4/5] w-full overflow-hidden text-left"
-        style={{ backgroundColor: product.color }}
-        onClick={() => openProduct(product)}
-      >
-        {product.badge && (
-          <span className="absolute left-3 top-3 z-10 grid h-[25px] place-items-center bg-[#f7f7f3] px-2.5 text-[10px] uppercase tracking-[.08em]">
-            {product.badge}
-          </span>
-        )}
-        <img
-          className="h-full object-cover mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.025]"
-          src={product.image}
-          alt={product.name}
-        />
-      </button>
-      <div className="flex justify-between pt-3.5">
-        <button className="text-left" onClick={() => openProduct(product)}>
-          <h3 className="mb-1 text-[15px] font-medium">{product.name}</h3>
-          <p className="m-0 text-[12px] text-[#858880]">{product.category}</p>
-        </button>
-        <div className="text-right">
-          <strong className="block text-[14px] font-medium">
-            ${product.price}
-          </strong>
-          <button
-            className="mt-2 text-[11px] underline"
-            onClick={() => {
-              setCart((current) => [...current, product.id]);
-              toast.success(`${product.name} added to bag`);
-            }}
-          >
-            Add
-          </button>
-          <button
-            className="mt-1 text-[11px] underline"
-            onClick={() => {
-              const isSaved = wishlist.includes(product.id);
-              setWishlist((current) =>
-                isSaved
-                  ? current.filter((id) => id !== product.id)
-                  : [...current, product.id],
-              );
-              toast(
-                isSaved ? "Removed from wishlist" : `${product.name} saved`,
-              );
-            }}
-          >
-            {wishlist.includes(product.id) ? "Saved" : "Save"}
-          </button>
-        </div>
-      </div>
-    </article>
   );
 
   const Story = () => (
@@ -1048,7 +763,20 @@ function App() {
 
   return (
     <div className="min-h-screen overflow-hidden text-[#171916]">
-      <Header />
+      <Header
+        cartCount={cart.length}
+        wishlistCount={wishlist.length}
+        signedIn={signedIn}
+        menuOpen={menuOpen}
+        searchOpen={searchOpen}
+        search={search}
+        onNavigate={navigate}
+        onMenuOpen={() => setMenuOpen(true)}
+        onMenuClose={() => setMenuOpen(false)}
+        onSearchToggle={() => setSearchOpen((open) => !open)}
+        onSearchClose={() => setSearchOpen(false)}
+        onSearchChange={setSearch}
+      />
       <Toaster
         position="bottom-right"
         toastOptions={{
