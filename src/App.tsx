@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import toast, { Toaster } from "react-hot-toast";
 
 type Product = {
   id: number;
@@ -147,7 +148,6 @@ function App() {
     }
   });
   const [signedIn, setSignedIn] = useState(false);
-  const [toast, setToast] = useState("");
   const categories = ["All", "Sneakers", "Outerwear", "Accessories"];
 
   const navigate = (nextPage: string) => {
@@ -173,11 +173,6 @@ function App() {
       total + (products.find((product) => product.id === id)?.price ?? 0),
     0,
   );
-
-  const showToast = (message: string) => {
-    setToast(message);
-    window.setTimeout(() => setToast(""), 2400);
-  };
 
   const Header = () => (
     <header className="relative z-30 grid h-[82px] grid-cols-[1fr_auto_1fr] items-center border-b border-[#dedfd8] bg-[#f7f7f3] px-[4.5%] max-md:h-[68px] max-md:px-4">
@@ -515,7 +510,7 @@ function App() {
                   ? current.filter((id) => id !== product.id)
                   : [...current, product.id],
               );
-              showToast(
+              toast(
                 isSaved ? "Removed from wishlist" : `${product.name} saved`,
               );
             }}
@@ -1050,18 +1045,19 @@ function App() {
   return (
     <div className="min-h-screen overflow-hidden text-[#171916]">
       <Header />
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-[100] flex items-center gap-3 bg-[#171916] px-5 py-4 text-[13px] text-white shadow-2xl max-sm:right-4 max-sm:bottom-4"
-        >
-          <span className="grid h-6 w-6 place-items-center rounded-full border border-white/40 text-[12px]">
-            ✓
-          </span>
-          <span>{toast}</span>
-        </div>
-      )}
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          duration: 2400,
+          style: {
+            borderRadius: "0",
+            background: "#171916",
+            color: "#F7F7F3",
+            fontSize: "13px",
+            padding: "14px 18px",
+          },
+        }}
+      />
       <main>
         {page === "home" && <Home />}
         {page === "shop" && <ShopSection />}
