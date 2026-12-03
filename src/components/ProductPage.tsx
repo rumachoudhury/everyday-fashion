@@ -1,3 +1,4 @@
+import { useState } from "react";
 import toast from "react-hot-toast";
 import { ProductCard } from "./ProductCard";
 import type { Product } from "../types";
@@ -7,7 +8,6 @@ type ProductPageProps = {
   products: Product[];
   wishlist: number[];
   onBack: () => void;
-  onViewAll: () => void;
   onOpen: (product: Product) => void;
   onAdd: (product: Product) => void;
   onToggleWishlist: (product: Product) => void;
@@ -18,11 +18,12 @@ export function ProductPage({
   products,
   wishlist,
   onBack,
-  onViewAll,
   onOpen,
   onAdd,
   onToggleWishlist,
 }: ProductPageProps) {
+  const [carouselIndex, setCarouselIndex] = useState(0);
+
   const relatedProducts = products
     .filter((item) => item.id !== product.id)
     .sort(
@@ -100,24 +101,49 @@ export function ProductPage({
               You may also like
             </h2>
           </div>
-          <button
-            className="text-[12px] uppercase tracking-[.1em] underline underline-offset-4"
-            onClick={onViewAll}
-          >
-            View all
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              className="grid h-11 w-11 place-items-center rounded-full border border-[#d8dad2] transition-colors hover:border-[#171916] hover:bg-[#171916] hover:text-white"
+              aria-label="Previous products"
+              onClick={() =>
+                setCarouselIndex((current) => Math.max(0, current - 1))
+              }
+            >
+              ←
+            </button>
+            <button
+              className="grid h-11 w-11 place-items-center rounded-full border border-[#d8dad2] transition-colors hover:border-[#171916] hover:bg-[#171916] hover:text-white"
+              aria-label="Next products"
+              onClick={() =>
+                setCarouselIndex((current) =>
+                  Math.min(Math.max(products.length - 5, 0), current + 1),
+                )
+              }
+            >
+              →
+            </button>
+          </div>
         </div>
-        <div className="grid grid-cols-4 gap-4 max-md:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-x-2">
-          {relatedProducts.map((item) => (
-            <ProductCard
-              key={item.id}
-              product={item}
-              wishlist={wishlist}
-              onOpen={onOpen}
-              onAdd={onAdd}
-              onToggleWishlist={onToggleWishlist}
-            />
-          ))}
+        <div className="overflow-hidden">
+          <div
+            className="flex gap-4 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
+            style={{ transform: `translateX(-${carouselIndex * 25}%)` }}
+          >
+            {relatedProducts.map((item) => (
+              <div
+                key={item.id}
+                className="w-[calc(25%-12px)] shrink-0 max-md:w-[calc(50%-8px)] max-sm:w-[calc(50%-4px)]"
+              >
+                <ProductCard
+                  product={item}
+                  wishlist={wishlist}
+                  onOpen={onOpen}
+                  onAdd={onAdd}
+                  onToggleWishlist={onToggleWishlist}
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </>
