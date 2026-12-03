@@ -94,6 +94,13 @@ export function Header({
             Contact
             <span className="absolute left-0 -bottom-1 h-[2px] w-full scale-x-0 transform bg-[#171916] transition-transform duration-300 group-hover:scale-x-100" />
           </button>
+          <button
+            className="group relative text-left text-[22px] uppercase tracking-[.08em] md:text-[12px]"
+            onClick={() => onNavigate("shop")}
+          >
+            Products
+            <span className="absolute left-0 -bottom-1 h-[2px] w-full scale-x-0 transform bg-[#171916] transition-transform duration-300 group-hover:scale-x-100" />
+          </button>
         </nav>
         <div className="col-start-3 flex items-center justify-self-end gap-1">
           <button
