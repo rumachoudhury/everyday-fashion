@@ -58,4 +58,61 @@ export const products: Product[] = [
     image:
       "https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&w=900&q=85",
   },
+  {
+    id: 7,
+    name: "Linen Overshirt",
+    category: "Outerwear",
+    price: 168,
+    badge: "New",
+    color: "#ded6ca",
+    image:
+      "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    id: 8,
+    name: "Arc Sunglasses",
+    category: "Accessories",
+    price: 88,
+    color: "#cfd2ca",
+    image:
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    id: 9,
+    name: "Transit Trainer",
+    category: "Sneakers",
+    price: 156,
+    badge: "New",
+    color: "#ddd9cf",
+    image:
+      "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    id: 10,
+    name: "Fold Leather Tote",
+    category: "Accessories",
+    price: 240,
+    badge: "Limited",
+    color: "#c9beb1",
+    image:
+      "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    id: 11,
+    name: "Soft Tailored Jacket",
+    category: "Outerwear",
+    price: 285,
+    color: "#bfc5b9",
+    image:
+      "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=85",
+  },
+  {
+    id: 12,
+    name: "Everyday Cap",
+    category: "Accessories",
+    price: 54,
+    color: "#d7d9d1",
+    image:
+      "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=900&q=85",
+  },
 ];

@@ -746,7 +746,6 @@ function App() {
             products={products}
             wishlist={wishlist}
             onBack={() => navigate("shop")}
-            onViewAll={() => navigate("shop")}
             onOpen={openProduct}
             onAdd={(item) => setCart((current) => [...current, item.id])}
             onToggleWishlist={(item) =>
