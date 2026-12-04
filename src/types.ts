@@ -17,3 +17,33 @@ export type ProductReview = {
   comment: string;
   date: string;
 };
+
+export type AccountUser = {
+  id: string;
+  email: string;
+};
+
+export type ShoppingSession = {
+  user: AccountUser | null;
+  cart: number[];
+  wishlist: number[];
+};
+
+export type StoredOrder = {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  total: number;
+  status: string;
+  createdAt: string;
+  items: Array<{
+    productId: number;
+    productName: string;
+    unitPrice: number;
+    quantity: number;
+  }>;
+};
