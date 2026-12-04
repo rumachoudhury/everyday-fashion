@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { Toaster } from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import { Header } from "./components/Header";
 import { Icon } from "./components/Icon";
 import { ProductCard } from "./components/ProductCard";
 import { products as initialProducts } from "./data/products";
-import type { Product } from "./types";
+import type {
+  AccountUser,
+  Product,
+  ShoppingSession,
+  StoredOrder,
+} from "./types";
 import { ProductPage } from "./components/ProductPage";
 import { Hero } from "./components/Hero";
 
@@ -17,16 +22,12 @@ function App() {
   const [page, setPage] = useState("home");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [products, setProducts] = useState(initialProducts);
-  const [wishlist, setWishlist] = useState<number[]>(() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem("everyday-wishlist") ?? "[]",
-      ) as number[];
-    } catch {
-      return [];
-    }
-  });
-  const [signedIn, setSignedIn] = useState(false);
+  const [wishlist, setWishlist] = useState<number[]>([]);
+  const [user, setUser] = useState<AccountUser | null>(null);
+  const [orders, setOrders] = useState<StoredOrder[]>([]);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [submittingOrder, setSubmittingOrder] = useState(false);
 
   useEffect(() => {
     fetch("/api/products")
@@ -38,7 +39,95 @@ function App() {
       .catch(() => {
         // Keep the bundled catalog available if the API is temporarily offline.
       });
+
+    fetch("/api/session")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Unable to load shopping session");
+        const session = (await response.json()) as ShoppingSession;
+        setCart(session.cart);
+        setWishlist(session.wishlist);
+        setUser(session.user);
+        setSessionReady(true);
+        if (session.user) {
+          const orderResponse = await fetch("/api/orders");
+          if (orderResponse.ok)
+            setOrders((await orderResponse.json()) as StoredOrder[]);
+        }
+      })
+      .catch(() => {
+        setSessionReady(true);
+        toast.error("Your saved shopping data could not be loaded");
+      });
   }, []);
+
+  const persistCart = (items: number[]) => {
+    if (!sessionReady) return;
+    setCart(items);
+    void fetch("/api/cart", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    })
+      .then((response) => {
+        if (!response.ok) toast.error("Your bag could not be saved");
+      })
+      .catch(() => toast.error("Your bag could not be saved"));
+  };
+
+  const persistWishlist = (productIds: number[]) => {
+    if (!sessionReady) return;
+    setWishlist(productIds);
+    void fetch("/api/wishlist", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productIds }),
+    })
+      .then((response) => {
+        if (!response.ok) toast.error("Your wishlist could not be saved");
+      })
+      .catch(() => toast.error("Your wishlist could not be saved"));
+  };
+
+  const addToCart = (product: Product) => persistCart([...cart, product.id]);
+
+  const toggleWishlist = (product: Product) => {
+    persistWishlist(
+      wishlist.includes(product.id)
+        ? wishlist.filter((id) => id !== product.id)
+        : [...wishlist, product.id],
+    );
+  };
+
+  const submitAccount = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    try {
+      const response = await fetch(
+        `/api/auth/${authMode === "register" ? "register" : "login"}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: formData.get("email"),
+            password: formData.get("password"),
+          }),
+        },
+      );
+      const result = (await response.json()) as {
+        user?: AccountUser;
+        error?: string;
+      };
+      if (!response.ok || !result.user)
+        throw new Error(result.error ?? "Unable to sign in");
+      setUser(result.user);
+      const orderResponse = await fetch("/api/orders");
+      if (orderResponse.ok)
+        setOrders((await orderResponse.json()) as StoredOrder[]);
+      toast.success(authMode === "register" ? "Account created" : "Signed in");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to sign in");
+    }
+  };
 
   const categories = ["All", "Sneakers", "Outerwear", "Accessories"];
 
@@ -156,11 +245,32 @@ function App() {
         </div>
         <form
           className="flex border-b border-white/50"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const formData = new FormData(form);
+            try {
+              const response = await fetch("/api/newsletter", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: formData.get("email") }),
+              });
+              const result = (await response.json()) as { error?: string };
+              if (!response.ok)
+                throw new Error(result.error ?? "Unable to subscribe");
+              form.reset();
+              toast.success("You’re on the list");
+            } catch (error) {
+              toast.error(
+                error instanceof Error ? error.message : "Unable to subscribe",
+              );
+            }
+          }}
         >
           <input
             className="h-14 flex-1 bg-transparent text-white outline-none placeholder:text-white/60"
             type="email"
+            name="email"
             required
             placeholder="Email address"
             aria-label="Email address"
@@ -210,14 +320,8 @@ function App() {
             product={product}
             wishlist={wishlist}
             onOpen={openProduct}
-            onAdd={(item) => setCart((current) => [...current, item.id])}
-            onToggleWishlist={(item) =>
-              setWishlist((current) =>
-                current.includes(item.id)
-                  ? current.filter((id) => id !== item.id)
-                  : [...current, item.id],
-              )
-            }
+            onAdd={addToCart}
+            onToggleWishlist={toggleWishlist}
           />
         ))}
       </div>
@@ -309,8 +413,8 @@ function App() {
                     <button
                       className="mt-3 block text-[11px] underline"
                       onClick={() =>
-                        setCart((current) =>
-                          current.filter((_, itemIndex) => itemIndex !== index),
+                        persistCart(
+                          cart.filter((_, itemIndex) => itemIndex !== index),
                         )
                       }
                     >
@@ -420,27 +524,52 @@ function App() {
       </div>
       <form
         className="flex flex-col justify-center px-[10%] py-16 max-sm:px-6"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          alert("Thank you. Our team will be in touch soon.");
+          const form = event.currentTarget;
+          const formData = new FormData(form);
+          try {
+            const response = await fetch("/api/contact", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: formData.get("name"),
+                email: formData.get("email"),
+                topic: formData.get("topic"),
+                message: formData.get("message"),
+              }),
+            });
+            const result = (await response.json()) as { error?: string };
+            if (!response.ok)
+              throw new Error(result.error ?? "Unable to send message");
+            form.reset();
+            toast.success("Your message has been received");
+          } catch (error) {
+            toast.error(
+              error instanceof Error ? error.message : "Unable to send message",
+            );
+          }
         }}
       >
         <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
           <input
             required
             className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+            name="name"
             placeholder="Name"
           />
           <input
             required
             className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
             type="email"
+            name="email"
             placeholder="Email"
           />
           <select
             className="col-span-2 h-14 border-b border-[#bfc2b8] bg-transparent outline-none max-sm:col-span-1"
             required
             defaultValue=""
+            name="topic"
           >
             <option value="" disabled>
               How can we help?
@@ -452,6 +581,7 @@ function App() {
           </select>
           <textarea
             required
+            name="message"
             className="col-span-2 min-h-36 resize-none border-b border-[#bfc2b8] bg-transparent pt-5 outline-none max-sm:col-span-1"
             placeholder="Message"
           />
@@ -478,41 +608,78 @@ function App() {
       </div>
       <form
         className="grid grid-cols-[1fr_340px] gap-16 max-md:grid-cols-1"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          alert("Demo checkout complete");
+          setSubmittingOrder(true);
+          const form = event.currentTarget;
+          const formData = new FormData(form);
+          try {
+            const response = await fetch("/api/orders", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(Object.fromEntries(formData)),
+            });
+            const result = (await response.json()) as {
+              id?: string;
+              error?: string;
+            };
+            if (!response.ok || !result.id)
+              throw new Error(result.error ?? "Unable to place order");
+            setCart([]);
+            form.reset();
+            toast.success("Demo order saved. Payment was not processed.");
+            if (user) {
+              const ordersResponse = await fetch("/api/orders");
+              if (ordersResponse.ok)
+                setOrders((await ordersResponse.json()) as StoredOrder[]);
+            }
+            navigate("account");
+          } catch (error) {
+            toast.error(
+              error instanceof Error ? error.message : "Unable to place order",
+            );
+          } finally {
+            setSubmittingOrder(false);
+          }
         }}
       >
         <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
           <input
             required
             className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+            name="firstName"
             placeholder="First name"
           />
           <input
             required
             className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+            name="lastName"
             placeholder="Last name"
           />
           <input
             required
             className="col-span-2 h-14 border-b border-[#bfc2b8] bg-transparent outline-none max-sm:col-span-1"
             type="email"
+            name="email"
+            defaultValue={user?.email ?? ""}
             placeholder="Email address"
           />
           <input
             required
             className="col-span-2 h-14 border-b border-[#bfc2b8] bg-transparent outline-none max-sm:col-span-1"
+            name="address"
             placeholder="Shipping address"
           />
           <input
             required
             className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+            name="city"
             placeholder="City"
           />
           <input
             required
             className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
+            name="postalCode"
             placeholder="Postal code"
           />
         </div>
@@ -523,10 +690,11 @@ function App() {
             <strong>${subtotal}</strong>
           </div>
           <button
-            className="h-[54px] w-full bg-[#171916] text-[12px] uppercase tracking-[.1em] text-white"
+            className="h-[54px] w-full bg-[#171916] text-[12px] uppercase tracking-[.1em] text-white disabled:opacity-60"
             type="submit"
+            disabled={!sessionReady || submittingOrder || cart.length === 0}
           >
-            Place order
+            {submittingOrder ? "Saving order..." : "Place demo order"}
           </button>
         </aside>
       </form>
@@ -588,9 +756,7 @@ function App() {
                     <button
                       className="mt-3 block text-[11px] underline"
                       onClick={() =>
-                        setWishlist((current) =>
-                          current.filter((item) => item !== id),
-                        )
+                        persistWishlist(wishlist.filter((item) => item !== id))
                       }
                     >
                       Remove
@@ -612,16 +778,17 @@ function App() {
           Everyday account
         </p>
         <h1 className="font-[Manrope] text-[clamp(42px,6vw,72px)] leading-none tracking-[-.06em]">
-          {signedIn ? "Welcome back." : "Welcome."}
+          {user ? "Welcome back." : "Welcome."}
         </h1>
         <p className="mt-6 max-w-[360px] leading-7 text-[#62665f]">
-          {signedIn
+          {user
             ? "Manage your saved pieces, orders, and personal details."
             : "Sign in to view orders, save favorites, and make checkout faster."}
         </p>
       </div>
-      {signedIn ? (
+      {user ? (
         <div className="flex flex-col justify-center px-[10%] py-16 max-sm:px-6">
+          <p className="mb-6 text-[13px] text-[#777b73]">{user.email}</p>
           <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
             <button
               className="min-h-36 border border-[#dedfd8] p-6 text-left"
@@ -644,9 +811,43 @@ function App() {
               </p>
             </button>
           </div>
+          <div className="mt-10 border-t border-[#dedfd8] pt-8">
+            <h2 className="mb-5 font-[Manrope] text-[24px]">Your orders</h2>
+            {orders.length === 0 ? (
+              <p className="text-[13px] text-[#777b73]">No orders yet.</p>
+            ) : (
+              <div className="space-y-4">
+                {orders.map((order) => (
+                  <article
+                    key={order.id}
+                    className="border-b border-[#dedfd8] pb-4"
+                  >
+                    <div className="flex justify-between gap-4 text-[13px]">
+                      <strong>Order {order.id.slice(0, 8)}</strong>
+                      <span>${order.total.toFixed(2)}</span>
+                    </div>
+                    <p className="mt-2 text-[12px] text-[#777b73]">
+                      {new Date(order.createdAt).toLocaleDateString()} · Demo
+                      order · Payment not processed
+                    </p>
+                    <p className="mt-2 text-[12px] text-[#62665f]">
+                      {order.items
+                        .map((item) => `${item.productName} × ${item.quantity}`)
+                        .join(", ")}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
           <button
             className="mt-8 self-start text-[12px] underline"
-            onClick={() => setSignedIn(false)}
+            onClick={async () => {
+              await fetch("/api/auth/logout", { method: "POST" });
+              setUser(null);
+              setOrders([]);
+              toast.success("Signed out");
+            }}
           >
             Sign out
           </button>
@@ -654,22 +855,22 @@ function App() {
       ) : (
         <form
           className="flex flex-col justify-center px-[10%] py-16 max-sm:px-6"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setSignedIn(true);
-          }}
+          onSubmit={submitAccount}
         >
           <div className="grid gap-5">
             <input
               required
               className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
               type="email"
+              name="email"
               placeholder="Email address"
             />
             <input
               required
               className="h-14 border-b border-[#bfc2b8] bg-transparent outline-none"
               type="password"
+              name="password"
+              minLength={authMode === "register" ? 8 : 1}
               placeholder="Password"
             />
           </div>
@@ -677,23 +878,30 @@ function App() {
             className="mt-8 h-[54px] max-w-[220px] bg-[#171916] text-[12px] uppercase tracking-[.1em] text-white"
             type="submit"
           >
-            Sign in
+            {authMode === "register" ? "Create account" : "Sign in"}
+          </button>
+          <button
+            className="mt-5 self-start text-[12px] underline"
+            type="button"
+            onClick={() =>
+              setAuthMode((mode) => (mode === "login" ? "register" : "login"))
+            }
+          >
+            {authMode === "register"
+              ? "Already have an account? Sign in"
+              : "New here? Create an account"}
           </button>
         </form>
       )}
     </section>
   );
 
-  useEffect(() => {
-    localStorage.setItem("everyday-wishlist", JSON.stringify(wishlist));
-  }, [wishlist]);
-
   return (
     <div className="min-h-screen overflow-hidden text-[#171916]">
       <Header
         cartCount={cart.length}
         wishlistCount={wishlist.length}
-        signedIn={signedIn}
+        signedIn={Boolean(user)}
         menuOpen={menuOpen}
         searchOpen={searchOpen}
         search={search}
@@ -730,14 +938,8 @@ function App() {
             wishlist={wishlist}
             onBack={() => navigate("shop")}
             onOpen={openProduct}
-            onAdd={(item) => setCart((current) => [...current, item.id])}
-            onToggleWishlist={(item) =>
-              setWishlist((current) =>
-                current.includes(item.id)
-                  ? current.filter((id) => id !== item.id)
-                  : [...current, item.id],
-              )
-            }
+            onAdd={addToCart}
+            onToggleWishlist={toggleWishlist}
           />
         )}
         {page === "cart" && <Cart />}
