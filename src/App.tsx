@@ -3,7 +3,7 @@ import { Toaster } from "react-hot-toast";
 import { Header } from "./components/Header";
 import { Icon } from "./components/Icon";
 import { ProductCard } from "./components/ProductCard";
-import { products } from "./data/products";
+import { products as initialProducts } from "./data/products";
 import type { Product } from "./types";
 import { ProductPage } from "./components/ProductPage";
 import { Hero } from "./components/Hero";
@@ -16,6 +16,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [page, setPage] = useState("home");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [products, setProducts] = useState(initialProducts);
   const [wishlist, setWishlist] = useState<number[]>(() => {
     try {
       return JSON.parse(
@@ -26,6 +27,18 @@ function App() {
     }
   });
   const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/products")
+      .then((response) => {
+        if (!response.ok) throw new Error("Unable to load products");
+        return response.json() as Promise<Product[]>;
+      })
+      .then(setProducts)
+      .catch(() => {
+        // Keep the bundled catalog available if the API is temporarily offline.
+      });
+  }, []);
 
   const categories = ["All", "Sneakers", "Outerwear", "Accessories"];
 
@@ -45,7 +58,7 @@ function App() {
           (category === "All" || product.category === category) &&
           product.name.toLowerCase().includes(search.toLowerCase()),
       ),
-    [category, search],
+    [category, products, search],
   );
   const subtotal = cart.reduce(
     (total, id) =>
