@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in the browser. The dev command starts both Vite and the API server. Products, reviews, account credentials, sessions, cart, wishlist, orders, newsletter subscriptions, and contact messages are stored in SQLite.
+Open `http://localhost:5173` in the browser. The dev command starts both Vite and the API server. Products, reviews, account credentials, sessions, cart, wishlist, orders, newsletter subscriptions, and contact messages are stored in SQLite. Cart and wishlist data is associated with the browser session, while signed-in order history is associated with the account.
 
 Accounts use email and password; passwords are stored as salted scrypt hashes. Checkout creates a demo order record only. It does not collect card details or process payment.
 
@@ -49,11 +49,23 @@ API routes:
 
 ```bash
 npm run build
+```
+
+For local production-preview testing, run the API and preview server in separate terminals:
+
+Terminal 1:
+
+```bash
 npm run dev:api
+```
+
+Terminal 2:
+
+```bash
 npm run preview
 ```
 
-For local production-preview testing, start `npm run dev:api` in one terminal and `npm run preview` in another. A deployed app should host the API behind the same origin, set `NODE_ENV=production` for secure session cookies, and use persistent disk storage for SQLite. Set `DATABASE_PATH` to choose the database file location.
+A deployed app should host the API behind the same origin, set `NODE_ENV=production` for secure session cookies, and use persistent disk storage for SQLite. Set `DATABASE_PATH` to choose the database file location.
 
 ## Stack
 
