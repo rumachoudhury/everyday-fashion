@@ -28,9 +28,9 @@ Accounts use email and password; passwords are stored as salted scrypt hashes. C
 
 ## What SQLite Means Here
 
-SQLite is a relational database that stores its data in a file instead of requiring a separate database server. This project’s database file is `everyday-fashion.sqlite`. Inside it, related data is organized into tables, such as products, reviews, accounts, carts, and orders. The Node.js API reads and writes those tables, and the data remains available after the app is restarted as long as the database file is kept.
+I use SQLite as the database for this project. SQLite is a relational database that stores data in a file, so I do not need to run a separate database server. My database file is `everyday-fashion.sqlite`, where I store products, reviews, accounts, carts, and orders in related tables. The Node.js API reads and writes this data, and it remains available after the app restarts as long as I keep the database file.
 
-This makes SQLite convenient for local development and small deployments. For a hosted deployment, the database file needs persistent disk storage; if the host deletes local files when restarting or redeploying, the database should instead live on a persistent volume or use a hosted database service.
+I chose SQLite because it is simple to run during development and works well for this project. When I deploy the app, I need to keep the database file on persistent storage so it is not deleted when the host restarts or redeploys the app.
 
 API routes:
 
