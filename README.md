@@ -26,6 +26,12 @@ Open `http://localhost:5173` in the browser. The dev command starts both Vite an
 
 Accounts use email and password; passwords are stored as salted scrypt hashes. Checkout creates a demo order record only. It does not collect card details or process payment.
 
+## What SQLite Means Here
+
+SQLite is a relational database that stores its data in a file instead of requiring a separate database server. This project’s database file is `everyday-fashion.sqlite`. Inside it, related data is organized into tables, such as products, reviews, accounts, carts, and orders. The Node.js API reads and writes those tables, and the data remains available after the app is restarted as long as the database file is kept.
+
+This makes SQLite convenient for local development and small deployments. For a hosted deployment, the database file needs persistent disk storage; if the host deletes local files when restarting or redeploying, the database should instead live on a persistent volume or use a hosted database service.
+
 API routes:
 
 - `GET /api/health`
