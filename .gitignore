@@ -23,7 +23,6 @@ dist-ssr
 *.sw?
 config.bat
 
-.env
 
 everyday-fashion.sqlite
 everyday-fashion.sqlite-shm

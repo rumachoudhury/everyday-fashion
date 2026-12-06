@@ -10,7 +10,7 @@ type FooterProps = {
 
 export function Footer({ signedIn, onNavigate }: FooterProps) {
   return (
-    <footer className="border-t border-[#dedfd8] bg-gradient-to-br from-[#f7f7f3] via-[#ebece5] to-[#dfe2d7] px-[4.5%] pt-16 text-[#171916] max-sm:px-5 max-sm:pt-12">
+    <footer className="border-t border-[#dedfd8] bg-[linear-gradient(135deg,#f7f7f3_0%,#dfe5da_48%,#aebba5_100%)] px-[4.5%] pt-16 text-[#171916] max-sm:px-5 max-sm:pt-12">
       <div className="grid grid-cols-[1.5fr_0.55fr_0.55fr_1fr] gap-10 pb-14 max-md:grid-cols-2 max-sm:grid-cols-1 max-sm:gap-9 max-sm:pb-12">
         <div className="max-w-[360px]">
           <button
