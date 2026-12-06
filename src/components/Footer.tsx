@@ -1,4 +1,7 @@
 import toast from "react-hot-toast";
+import { FaFacebookF, FaInstagram, FaPinterestP } from "react-icons/fa";
+
+const copyrightYear = new Date().getFullYear();
 
 type FooterProps = {
   signedIn: boolean;
@@ -20,6 +23,38 @@ export function Footer({ signedIn, onNavigate }: FooterProps) {
             Considered objects for everyday living. Designed with purpose, made
             to be lived with.
           </p>
+          <div className="mt-6 flex items-center gap-3">
+            <a
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/20 text-[13px] text-[#bfc2b8] transition-all hover:border-white hover:bg-white hover:text-[#171916]"
+              href="https://www.instagram.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Visit Everyday Fashion on Instagram"
+              title="Instagram"
+            >
+              <FaInstagram aria-hidden="true" />
+            </a>
+            <a
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/20 text-[13px] text-[#bfc2b8] transition-all hover:border-white hover:bg-white hover:text-[#171916]"
+              href="https://www.pinterest.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Visit Everyday Fashion on Pinterest"
+              title="Pinterest"
+            >
+              <FaPinterestP aria-hidden="true" />
+            </a>
+            <a
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/20 text-[13px] text-[#bfc2b8] transition-all hover:border-white hover:bg-white hover:text-[#171916]"
+              href="https://www.facebook.com/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Visit Everyday Fashion on Facebook"
+              title="Facebook"
+            >
+              <FaFacebookF aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         <div>
@@ -127,7 +162,7 @@ export function Footer({ signedIn, onNavigate }: FooterProps) {
 
       <div className="grid grid-cols-[1fr_auto] items-center border-t border-white/10 py-6 max-sm:grid-cols-1 max-sm:gap-4">
         <p className="text-[11px] text-[#92978d]">
-          © {new Date().getFullYear()} Everyday Fashion. All rights reserved.
+          © {copyrightYear} Everyday Fashion. All rights reserved.
         </p>
         <div className="flex gap-6 text-[11px] text-[#bfc2b8]">
           <button
