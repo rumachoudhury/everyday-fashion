@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import toast, { Toaster } from "react-hot-toast";
 import { Header } from "./components/Header";
 import { Footer } from "./components/Footer";
-import { Icon } from "./components/Icon";
-import { ProductCard } from "./components/ProductCard";
+import { Home, ShopSection } from "./components/Home";
+import { ProductPage } from "./components/ProductPage";
 import { products as initialProducts } from "./data/products";
 import type {
   AccountUser,
@@ -11,8 +11,6 @@ import type {
   ShoppingSession,
   StoredOrder,
 } from "./types";
-import { ProductPage } from "./components/ProductPage";
-import { Hero } from "./components/Hero";
 
 function App() {
   const [category, setCategory] = useState("All");
@@ -154,186 +152,6 @@ function App() {
     (total, id) =>
       total + (products.find((product) => product.id === id)?.price ?? 0),
     0,
-  );
-
-  const Home = () => (
-    <>
-      <Hero onExplore={() => navigate("shop")} />
-      <ShopSection />
-      <section className="grid grid-cols-2 px-[4.5%] pb-[120px] max-sm:grid-cols-1 max-sm:gap-3 max-sm:px-4 max-sm:pb-20">
-        <button
-          className="group relative min-h-[520px] overflow-hidden text-left max-sm:min-h-[430px]"
-          onClick={() => navigate("shop")}
-        >
-          <img
-            className="h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=1100&q=85"
-            alt="Neutral everyday streetwear"
-          />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-8 text-white">
-            <p className="mb-2 text-[11px] uppercase tracking-[.18em]">
-              01 / Daily uniform
-            </p>
-            <h2 className="font-[Manrope] text-[38px] tracking-[-.04em]">
-              Easy essentials
-            </h2>
-          </div>
-        </button>
-        <button
-          className="group relative min-h-[520px] overflow-hidden text-left max-sm:min-h-[430px]"
-          onClick={() => navigate("shop")}
-        >
-          <img
-            className="h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-            src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1100&q=85"
-            alt="Curated seasonal fashion"
-          />
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-8 text-white">
-            <p className="mb-2 text-[11px] uppercase tracking-[.18em]">
-              02 / New season
-            </p>
-            <h2 className="font-[Manrope] text-[38px] tracking-[-.04em]">
-              Modern layers
-            </h2>
-          </div>
-        </button>
-      </section>
-      <section className="mx-[4.5%] mb-[120px] grid min-h-[420px] place-items-center bg-[#ebece5] px-8 text-center max-sm:mx-4 max-sm:mb-20">
-        <blockquote className="max-w-[820px]">
-          <p className="mb-8 font-[Newsreader] text-[clamp(34px,5vw,64px)] italic leading-[1.05]">
-            “Clothes should feel considered, not complicated.”
-          </p>
-          <footer className="border-0 text-[11px] uppercase tracking-[.18em]">
-            Everyday Fashion — Design principle 03
-          </footer>
-        </blockquote>
-      </section>
-      <section className="mb-[120px] grid min-h-[360px] grid-cols-2 items-center bg-[#171916] px-[8%] text-white max-md:px-[6%] max-sm:mb-20 max-sm:grid-cols-1 max-sm:gap-8 max-sm:px-6 max-sm:py-16">
-        <div>
-          <p className="mb-4 text-[11px] uppercase tracking-[.18em] text-[#bfc2b8]">
-            The Everyday letter
-          </p>
-          <h2 className="font-[Manrope] text-[clamp(38px,5vw,58px)] leading-none tracking-[-.05em]">
-            Notes on style,
-            <br />
-            delivered monthly.
-          </h2>
-        </div>
-        <form
-          className="flex border-b border-white/50"
-          onSubmit={async (event) => {
-            event.preventDefault();
-            const form = event.currentTarget;
-            const formData = new FormData(form);
-            try {
-              const response = await fetch("/api/newsletter", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: formData.get("email") }),
-              });
-              const result = (await response.json()) as { error?: string };
-              if (!response.ok)
-                throw new Error(result.error ?? "Unable to subscribe");
-              form.reset();
-              toast.success("You’re on the list");
-            } catch (error) {
-              toast.error(
-                error instanceof Error ? error.message : "Unable to subscribe",
-              );
-            }
-          }}
-        >
-          <input
-            className="h-14 flex-1 bg-transparent text-white outline-none placeholder:text-white/60"
-            type="email"
-            name="email"
-            required
-            placeholder="Email address"
-            aria-label="Email address"
-          />
-          <button
-            className="px-4 text-[12px] uppercase tracking-[.12em]"
-            type="submit"
-          >
-            Subscribe <span className="ml-3">→</span>
-          </button>
-        </form>
-      </section>
-    </>
-  );
-
-  const ShopSection = () => (
-    <section className="px-[4.5%] pb-[120px] pt-[110px] max-sm:px-4 max-sm:pb-20 max-sm:pt-20">
-      <div className="mb-[42px] flex items-end justify-between max-sm:flex-col max-sm:items-start max-sm:gap-7">
-        <div>
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.19em]">
-            The collection
-          </p>
-          <h2 className="m-0 font-[Manrope] text-[clamp(38px,4vw,56px)] leading-none font-medium tracking-[-.05em]">
-            Modern essentials
-          </h2>
-        </div>
-        <div className="flex gap-1.5 max-sm:w-full max-sm:overflow-x-auto">
-          {categories.map((item) => (
-            <button
-              key={item}
-              className={`h-[38px] whitespace-nowrap rounded-full border px-4 text-[12px] ${
-                category === item
-                  ? "border-[#171916] bg-[#171916] text-white"
-                  : "border-[#d8dad2]"
-              }`}
-              onClick={() => setCategory(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="grid grid-cols-3 gap-x-4 gap-y-11 max-md:grid-cols-2 max-sm:grid-cols-2 max-sm:gap-x-2">
-        {visibleProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            wishlist={wishlist}
-            onOpen={openProduct}
-            onAdd={addToCart}
-            onToggleWishlist={toggleWishlist}
-          />
-        ))}
-      </div>
-    </section>
-  );
-
-  const Story = () => (
-    <section className="mx-[4.5%] my-[120px] grid min-h-[560px] grid-cols-[58%_42%] bg-[#dfe2d7] max-md:grid-cols-[52%_48%] max-sm:mx-4 max-sm:my-20 max-sm:grid-cols-1">
-      <div className="min-h-[560px] max-sm:min-h-[420px]">
-        <img
-          className="h-full object-cover"
-          src="https://images.unsplash.com/photo-1523779917675-b6ed3a42a561?auto=format&fit=crop&w=1100&q=85"
-          alt="Minimal clothing in a studio"
-        />
-      </div>
-      <div className="flex flex-col items-start justify-center p-[12%] max-sm:min-h-[420px] max-sm:px-7">
-        <p className="mb-[22px] text-[11px] font-semibold uppercase tracking-[.19em]">
-          Our approach
-        </p>
-        <h1 className="mb-6 font-[Manrope] text-[clamp(44px,5vw,68px)] leading-none font-medium tracking-[-.06em]">
-          Fewer things.
-          <br />
-          <em className="font-[Newsreader]">More meaning.</em>
-        </h1>
-        <p className="max-w-[380px] leading-[1.7] text-[#62665f]">
-          We design with intention: considered silhouettes, honest materials,
-          and details that reveal themselves over time.
-        </p>
-        <button
-          className="mt-6 flex items-center gap-7 text-[12px] uppercase tracking-[.08em]"
-          onClick={() => navigate("shop")}
-        >
-          Read our story <Icon name="arrow" />
-        </button>
-      </div>
-    </section>
   );
 
   const Cart = () => (
@@ -872,6 +690,38 @@ function App() {
     </section>
   );
 
+  const Story = () => (
+    <section className="mx-[4.5%] my-[120px] grid min-h-[560px] grid-cols-[58%_42%] bg-[#dfe2d7] max-md:grid-cols-[52%_48%] max-sm:mx-4 max-sm:my-20 max-sm:grid-cols-1">
+      <div className="min-h-[560px] max-sm:min-h-[420px]">
+        <img
+          className="h-full object-cover"
+          src="https://images.unsplash.com/photo-1523779917675-b6ed3a42a561?auto=format&fit=crop&w=1100&q=85"
+          alt="Minimal clothing in a studio"
+        />
+      </div>
+      <div className="flex flex-col items-start justify-center p-[12%] max-sm:min-h-[420px] max-sm:px-7">
+        <p className="mb-[22px] text-[11px] font-semibold uppercase tracking-[.19em]">
+          Our approach
+        </p>
+        <h1 className="mb-6 font-[Manrope] text-[clamp(44px,5vw,68px)] leading-none font-medium tracking-[-.06em]">
+          Fewer things.
+          <br />
+          <em className="font-[Newsreader]">More meaning.</em>
+        </h1>
+        <p className="max-w-[380px] leading-[1.7] text-[#62665f]">
+          We design with intention: considered silhouettes, honest materials,
+          and details that reveal themselves over time.
+        </p>
+        <button
+          className="mt-6 flex items-center gap-7 text-[12px] uppercase tracking-[.08em]"
+          onClick={() => navigate("shop")}
+        >
+          Read our story <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+  );
+
   return (
     <div className="min-h-screen overflow-hidden text-[#171916]">
       <Header
@@ -902,8 +752,31 @@ function App() {
         }}
       />
       <main className="page-enter">
-        {page === "home" && <Home />}
-        {page === "shop" && <ShopSection />}
+        {page === "home" && (
+          <Home
+            visibleProducts={visibleProducts}
+            categories={categories}
+            category={category}
+            wishlist={wishlist}
+            onNavigate={navigate}
+            onCategoryChange={setCategory}
+            onOpenProduct={openProduct}
+            onAddToCart={addToCart}
+            onToggleWishlist={toggleWishlist}
+          />
+        )}
+        {page === "shop" && (
+          <ShopSection
+            visibleProducts={visibleProducts}
+            categories={categories}
+            category={category}
+            wishlist={wishlist}
+            onCategoryChange={setCategory}
+            onOpenProduct={openProduct}
+            onAddToCart={addToCart}
+            onToggleWishlist={toggleWishlist}
+          />
+        )}
         {page === "story" && <Story />}
         {page === "about" && <About />}
         {page === "contact" && <Contact />}
