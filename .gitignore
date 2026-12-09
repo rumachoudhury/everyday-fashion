@@ -29,6 +29,4 @@ everyday-fashion.sqlite-shm
 everyday-fashion.sqlite-wal
 
 
-.env
-.env.*
 !.env.example
