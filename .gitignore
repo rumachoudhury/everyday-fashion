@@ -27,3 +27,8 @@ config.bat
 everyday-fashion.sqlite
 everyday-fashion.sqlite-shm
 everyday-fashion.sqlite-wal
+
+
+.env
+.env.*
+!.env.example
