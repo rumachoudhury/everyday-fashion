@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies and build output
 node_modules
 dist
 dist-ssr
@@ -23,12 +24,16 @@ dist-ssr
 *.sw?
 config.bat
 
-
+# SQLite database files
 everyday-fashion.sqlite
 everyday-fashion.sqlite-shm
 everyday-fashion.sqlite-wal
+everyday-fashion.sqlite.backup
 
-
-.env
-.env.*
+# Environment and secrets
+.env*
 !.env.example
+
+# Neon and Vercel configuration
+.neon
+.vercel
