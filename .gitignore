@@ -31,7 +31,6 @@ everyday-fashion.sqlite-wal
 everyday-fashion.sqlite.backup
 
 # Environment and secrets
-.env*
 !.env.example
 
 # Neon and Vercel configuration
