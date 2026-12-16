@@ -231,11 +231,21 @@ export function ShoppingProvider({ children }: ShoppingProviderProps) {
   }, [persistCart]);
 
   // Add or remove wishlist product
+  //   const toggleWishlist = useCallback(
+  //     (productId: string) => {
+  //       const updatedWishlist = wishlist.includes(productId)
+  //         ? wishlist.filter((id) => id !== productId)
+  //         : [...wishlist, productId];
+
+  //       void persistWishlist(updatedWishlist);
+  //     },
+  //     [wishlist, persistWishlist],
+  //   );
   const toggleWishlist = useCallback(
-    (productId: string) => {
-      const updatedWishlist = wishlist.includes(productId)
-        ? wishlist.filter((id) => id !== productId)
-        : [...wishlist, productId];
+    (product: Product) => {
+      const updatedWishlist = wishlist.includes(product.id)
+        ? wishlist.filter((id) => id !== product.id)
+        : [...wishlist, product.id];
 
       void persistWishlist(updatedWishlist);
     },
