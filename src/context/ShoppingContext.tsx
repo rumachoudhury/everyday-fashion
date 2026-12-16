@@ -83,8 +83,10 @@ interface ShoppingProviderProps {
 }
 
 export function ShoppingProvider({ children }: ShoppingProviderProps) {
-  const [cart, setCart] = useState<string[]>([]);
-  const [wishlist, setWishlist] = useState<string[]>([]);
+  //   const [cart, setCart] = useState<string[]>([]);
+  //   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [cart, setCart] = useState<number[]>([]);
+  const [wishlist, setWishlist] = useState<number[]>([]);
   const [user, setUser] = useState<AccountUser | null>(null);
   const [orders, setOrders] = useState<StoredOrder[]>([]);
   const [sessionReady, setSessionReady] = useState(false);
@@ -131,7 +133,7 @@ export function ShoppingProvider({ children }: ShoppingProviderProps) {
   }, [loadSession]);
 
   // Save cart
-  const persistCart = useCallback(async (items: string[]) => {
+  const persistCart = useCallback(async (items: number[]) => {
     setCart(items);
 
     try {
@@ -153,7 +155,7 @@ export function ShoppingProvider({ children }: ShoppingProviderProps) {
   }, []);
 
   // Save wishlist
-  const persistWishlist = useCallback(async (productIds: string[]) => {
+  const persistWishlist = useCallback(async (productIds: number[]) => {
     setWishlist(productIds);
 
     try {
