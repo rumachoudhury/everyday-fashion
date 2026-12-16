@@ -223,6 +223,9 @@ export function ShoppingProvider({ children }: ShoppingProviderProps) {
   );
 
   // Clear cart
+  //   const clearCart = useCallback(() => {
+  //     void persistCart([]);
+  //   }, [persistCart]);
   const clearCart = useCallback(() => {
     void persistCart([]);
   }, [persistCart]);
