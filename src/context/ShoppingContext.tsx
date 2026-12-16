@@ -194,8 +194,22 @@ export function ShoppingProvider({ children }: ShoppingProviderProps) {
   );
 
   // Remove product from cart
+  //   const removeFromCart = useCallback(
+  //     (productId: string) => {
+  //       const index = cart.indexOf(productId);
+
+  //       if (index === -1) return;
+
+  //       const updatedCart = [...cart];
+  //       updatedCart.splice(index, 1);
+
+  //       void persistCart(updatedCart);
+  //     },
+  //     [cart, persistCart],
+  //   );
+
   const removeFromCart = useCallback(
-    (productId: string) => {
+    (productId: number) => {
       const index = cart.indexOf(productId);
 
       if (index === -1) return;
