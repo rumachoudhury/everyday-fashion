@@ -1,13 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 import { ProductCard } from "./ProductCard";
-// import type { Product, ProductReview } from "../types";
-import type {
-  AccountUser,
-  Product,
-  ShoppingSession,
-  StoredOrder,
-} from "../types";
+import type { Product, ProductReview } from "../types";
+
+// import type {
+//   AccountUser,
+//   Product,
+//   ShoppingSession,
+//   StoredOrder,
+// } from "../types";
 
 type ProductPageProps = {
   product: Product;

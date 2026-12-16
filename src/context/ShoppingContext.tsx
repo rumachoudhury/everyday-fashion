@@ -177,9 +177,17 @@ export function ShoppingProvider({ children }: ShoppingProviderProps) {
   }, []);
 
   // Add product to cart
+  //   const addToCart = useCallback(
+  //     (productId: string) => {
+  //       void persistCart([...cart, productId]);
+  //       toast.success("Added to bag");
+  //     },
+  //     [cart, persistCart],
+  //   );
+
   const addToCart = useCallback(
-    (productId: string) => {
-      void persistCart([...cart, productId]);
+    (product: Product) => {
+      void persistCart([...cart, product.id]);
       toast.success("Added to bag");
     },
     [cart, persistCart],
