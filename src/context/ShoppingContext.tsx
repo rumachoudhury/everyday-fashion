@@ -17,6 +17,7 @@ import type {
   ShoppingSession,
   StoredOrder,
 } from "../types";
+import { products } from "../data/products";
 
 type AuthMode = "login" | "register";
 
@@ -72,6 +73,7 @@ interface ShoppingContextType {
   submitAccount: (formData: Record<string, string>) => Promise<void>;
 
   logout: () => Promise<void>;
+  products: Product[];
 }
 
 const ShoppingContext = createContext<ShoppingContextType | undefined>(
@@ -335,6 +337,7 @@ export function ShoppingProvider({ children }: ShoppingProviderProps) {
 
       submitAccount,
       logout,
+      products,
     }),
     [
       cart,
