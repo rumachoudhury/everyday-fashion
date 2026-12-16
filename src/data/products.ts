@@ -1,5 +1,4 @@
-// import type { Product } from "../types";
-import { products } from "../data/products";
+import type { Product } from "../types";
 import catalog from "./products.json";
 
 export const products: Product[] = catalog;
