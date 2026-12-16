@@ -10,13 +10,46 @@ import {
 
 import toast from "react-hot-toast";
 
-import type { AccountUser, ShoppingSession, StoredOrder } from "../types";
+// import type { AccountUser, ShoppingSession, StoredOrder } from "../types";
+import type {
+  AccountUser,
+  Product,
+  ShoppingSession,
+  StoredOrder,
+} from "../types";
 
 type AuthMode = "login" | "register";
 
+// interface ShoppingContextType {
+//   cart: string[];
+//   wishlist: string[];
+//   user: AccountUser | null;
+//   orders: StoredOrder[];
+//   sessionReady: boolean;
+//   authMode: AuthMode;
+//   submittingOrder: boolean;
+
+//   setUser: (user: AccountUser | null) => void;
+//   setOrders: (orders: StoredOrder[]) => void;
+//   setAuthMode: (mode: AuthMode) => void;
+//   setSubmittingOrder: (value: boolean) => void;
+
+//   addToCart: (productId: string) => void;
+//   removeFromCart: (productId: string) => void;
+//   clearCart: () => void;
+//   toggleWishlist: (productId: string) => void;
+
+//   persistCart: (items: string[]) => Promise<void>;
+//   persistWishlist: (productIds: string[]) => Promise<void>;
+
+//   submitAccount: (formData: Record<string, string>) => Promise<void>;
+
+//   logout: () => Promise<void>;
+// }
+
 interface ShoppingContextType {
-  cart: string[];
-  wishlist: string[];
+  cart: number[];
+  wishlist: number[];
   user: AccountUser | null;
   orders: StoredOrder[];
   sessionReady: boolean;
@@ -28,13 +61,13 @@ interface ShoppingContextType {
   setAuthMode: (mode: AuthMode) => void;
   setSubmittingOrder: (value: boolean) => void;
 
-  addToCart: (productId: string) => void;
-  removeFromCart: (productId: string) => void;
+  addToCart: (product: Product) => void;
+  removeFromCart: (productId: number) => void;
   clearCart: () => void;
-  toggleWishlist: (productId: string) => void;
+  toggleWishlist: (product: Product) => void;
 
-  persistCart: (items: string[]) => Promise<void>;
-  persistWishlist: (productIds: string[]) => Promise<void>;
+  persistCart: (items: number[]) => Promise<void>;
+  persistWishlist: (productIds: number[]) => Promise<void>;
 
   submitAccount: (formData: Record<string, string>) => Promise<void>;
 
