@@ -1,34 +1,19 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
+
 import { ProductCard } from "./ProductCard";
-import type { Product, ProductReview } from "../types";
+import { useShopping } from "../context/ShoppingContext";
+import type { ProductReview } from "../types";
 
-// import type {
-//   AccountUser,
-//   Product,
-//   ShoppingSession,
-//   StoredOrder,
-// } from "../types";
+export function ProductPage() {
+  const navigate = useNavigate();
+  const { id } = useParams();
 
-type ProductPageProps = {
-  product: Product;
-  products: Product[];
-  wishlist: number[];
-  onBack: () => void;
-  onOpen: (product: Product) => void;
-  onAdd: (product: Product) => void;
-  onToggleWishlist: (product: Product) => void;
-};
+  const { products, wishlist, addToCart, toggleWishlist } = useShopping();
 
-export function ProductPage({
-  product,
-  products,
-  wishlist,
-  onBack,
-  onOpen,
-  onAdd,
-  onToggleWishlist,
-}: ProductPageProps) {
+  const product = products.find((item) => item.id === Number(id));
+
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [rating, setRating] = useState(5);
   const [reviewName, setReviewName] = useState("");
@@ -39,7 +24,10 @@ export function ProductPage({
   const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
+    if (!product) return;
+
     let active = true;
+
     fetch(`/api/products/${product.id}/reviews`)
       .then((response) => {
         if (!response.ok) throw new Error("Unable to load reviews");
@@ -61,12 +49,25 @@ export function ProductPage({
     return () => {
       active = false;
     };
-  }, [product.id]);
+  }, [product?.id]);
+
+  if (!product) {
+    return (
+      <main className="min-h-screen bg-[#f7f7f3] px-6 py-24 text-center">
+        <h1 className="mb-4 text-3xl">Product not found</h1>
+        <button onClick={() => navigate("/shop")} className="underline">
+          Back to shop
+        </button>
+      </main>
+    );
+  }
 
   const reviewsLoading = reviewsProductId !== product.id;
+
   const productReviews = reviews.filter(
     (review) => review.productId === product.id,
   );
+
   const averageRating =
     productReviews.length === 0
       ? 0
@@ -79,21 +80,25 @@ export function ProductPage({
     const name = reviewName.trim();
     const title = reviewTitle.trim();
     const comment = reviewComment.trim();
+
     if (!name || !title || !comment) {
       toast.error("Please complete every review field");
       return;
     }
 
     setSubmittingReview(true);
+
     try {
       const response = await fetch(`/api/products/${product.id}/reviews`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, title, comment, rating }),
       });
+
       const result = (await response.json()) as
         | ProductReview
         | { error: string };
+
       if (!response.ok || "error" in result) {
         throw new Error(
           "error" in result ? result.error : "Unable to save review",
@@ -105,6 +110,7 @@ export function ProductPage({
       setReviewTitle("");
       setReviewComment("");
       setRating(5);
+
       toast.success("Thank you for your review");
     } catch (error) {
       toast.error(
@@ -124,14 +130,15 @@ export function ProductPage({
     )
     .slice(0, 4);
 
-  const toggleWishlist = () => {
+  const handleToggleWishlist = () => {
     const isSaved = wishlist.includes(product.id);
-    onToggleWishlist(product);
+    toggleWishlist(product);
+
     toast(isSaved ? "Removed from wishlist" : `${product.name} saved`);
   };
 
-  const addToBag = () => {
-    onAdd(product);
+  const handleAddToBag = () => {
+    addToCart(product);
     toast.success(`${product.name} added to bag`);
   };
 
@@ -145,36 +152,43 @@ export function ProductPage({
             alt={product.name}
           />
         </div>
+
         <div className="flex flex-col justify-center px-[12%] py-16 max-sm:px-6">
           <button
             className="mb-10 self-start text-[11px] uppercase tracking-[.12em] underline"
-            onClick={onBack}
+            onClick={() => navigate("/shop")}
           >
             ← Back to shop
           </button>
+
           <p className="mb-3 text-[11px] uppercase tracking-[.18em]">
             {product.category}
           </p>
+
           <h1 className="font-[Manrope] text-[clamp(42px,5vw,72px)] leading-none tracking-[-.05em]">
             {product.name}
           </h1>
+
           <p className="mt-6 max-w-[440px] leading-7 text-[#62665f]">
             Designed for everyday movement, with considered proportions and
             enduring materials.
           </p>
+
           <div className="mt-8 flex items-center gap-6">
             <strong className="text-[20px]">${product.price}</strong>
+
             <button
               className="h-[54px] flex-1 max-w-[260px] border border-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-[#171916]"
-              onClick={toggleWishlist}
+              onClick={handleToggleWishlist}
             >
               {wishlist.includes(product.id)
                 ? "Remove from wishlist"
                 : "Add to wishlist"}
             </button>
+
             <button
               className="h-[54px] flex-1 max-w-[260px] bg-[#171916] px-6 text-[12px] uppercase tracking-[.1em] text-white"
-              onClick={addToBag}
+              onClick={handleAddToBag}
             >
               Add to bag
             </button>
@@ -187,9 +201,11 @@ export function ProductPage({
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.18em]">
             Customer reviews
           </p>
+
           <h2 className="font-[Manrope] text-[clamp(38px,4vw,56px)] leading-none tracking-[-.05em]">
             {averageRating.toFixed(1)} out of 5
           </h2>
+
           <div
             className="mt-5 text-[20px] tracking-[.08em]"
             aria-label={`${averageRating.toFixed(1)} out of 5 stars`}
@@ -207,10 +223,13 @@ export function ProductPage({
               </span>
             ))}
           </div>
+
           <p className="mt-3 text-[13px] text-[#777b73]">
             {productReviews.length === 0
               ? "No reviews yet"
-              : `Based on ${productReviews.length} ${productReviews.length === 1 ? "review" : "reviews"}`}
+              : `Based on ${productReviews.length} ${
+                  productReviews.length === 1 ? "review" : "reviews"
+                }`}
           </p>
         </div>
 
@@ -234,10 +253,12 @@ export function ProductPage({
                         {"★".repeat(review.rating)}
                         {"☆".repeat(5 - review.rating)}
                       </p>
+
                       <h3 className="mt-2 font-[Manrope] text-[18px] font-semibold">
                         {review.title}
                       </h3>
                     </div>
+
                     <time
                       className="shrink-0 text-[12px] text-[#777b73]"
                       dateTime={review.date}
@@ -245,9 +266,11 @@ export function ProductPage({
                       {review.date}
                     </time>
                   </div>
+
                   <p className="max-w-[680px] leading-7 text-[#62665f]">
                     {review.comment}
                   </p>
+
                   <p className="mt-3 text-[12px] font-semibold uppercase tracking-[.08em]">
                     {review.name}
                   </p>
@@ -260,10 +283,12 @@ export function ProductPage({
             <h3 className="mb-6 font-[Manrope] text-[24px] tracking-[-.03em]">
               Write a review
             </h3>
+
             <fieldset className="mb-5">
               <legend className="mb-3 text-[12px] uppercase tracking-[.12em]">
                 Your rating
               </legend>
+
               <div className="flex gap-1">
                 {[1, 2, 3, 4, 5].map((value) => (
                   <button
@@ -285,6 +310,7 @@ export function ProductPage({
                 ))}
               </div>
             </fieldset>
+
             <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
               <input
                 className="h-14 border border-[#d8dad2] bg-transparent px-4 outline-none focus:border-[#171916]"
@@ -294,6 +320,7 @@ export function ProductPage({
                 aria-label="Your name"
                 required
               />
+
               <input
                 className="h-14 border border-[#d8dad2] bg-transparent px-4 outline-none focus:border-[#171916]"
                 value={reviewTitle}
@@ -303,6 +330,7 @@ export function ProductPage({
                 required
               />
             </div>
+
             <textarea
               className="mt-4 min-h-32 w-full resize-y border border-[#d8dad2] bg-transparent p-4 outline-none focus:border-[#171916]"
               value={reviewComment}
@@ -311,6 +339,7 @@ export function ProductPage({
               aria-label="Share your experience"
               required
             />
+
             <button
               className="mt-4 h-[54px] bg-[#171916] px-7 text-[12px] uppercase tracking-[.1em] text-white disabled:cursor-wait disabled:opacity-60"
               type="submit"
@@ -328,10 +357,12 @@ export function ProductPage({
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.18em]">
               Complete the look
             </p>
+
             <h2 className="font-[Manrope] text-[clamp(38px,4vw,56px)] leading-none tracking-[-.05em]">
               You may also like
             </h2>
           </div>
+
           <div className="flex items-center gap-2">
             <button
               className="grid h-11 w-11 place-items-center rounded-full border border-[#d8dad2] transition-colors hover:border-[#171916] hover:bg-[#171916] hover:text-white"
@@ -342,12 +373,16 @@ export function ProductPage({
             >
               ←
             </button>
+
             <button
               className="grid h-11 w-11 place-items-center rounded-full border border-[#d8dad2] transition-colors hover:border-[#171916] hover:bg-[#171916] hover:text-white"
               aria-label="Next products"
               onClick={() =>
                 setCarouselIndex((current) =>
-                  Math.min(Math.max(products.length - 5, 0), current + 1),
+                  Math.min(
+                    Math.max(relatedProducts.length - 4, 0),
+                    current + 1,
+                  ),
                 )
               }
             >
@@ -355,6 +390,7 @@ export function ProductPage({
             </button>
           </div>
         </div>
+
         <div className="overflow-hidden">
           <div
             className="flex gap-4 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
@@ -368,9 +404,9 @@ export function ProductPage({
                 <ProductCard
                   product={item}
                   wishlist={wishlist}
-                  onOpen={onOpen}
-                  onAdd={onAdd}
-                  onToggleWishlist={onToggleWishlist}
+                  onOpen={() => navigate(`/product/${item.id}`)}
+                  onAdd={addToCart}
+                  onToggleWishlist={toggleWishlist}
                 />
               </div>
             ))}
