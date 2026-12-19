@@ -105,11 +105,13 @@ export function Checkout() {
     <section className="min-h-[700px] px-[4.5%] py-20 max-sm:px-4">
       <div className="mb-12">
         <p className="mb-3 text-[11px] uppercase tracking-[.18em]">
-          Secure checkout
+          {/* Secure checkout */}
+          Secure payment
         </p>
 
         <h1 className="font-[Manrope] text-[clamp(42px,6vw,72px)] leading-none tracking-[-.05em]">
-          Checkout
+          {/* Checkout */}
+          Complete your order
         </h1>
       </div>
 
