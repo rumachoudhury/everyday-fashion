@@ -4,10 +4,12 @@ import { Icon } from "./Icon";
 const heroSlides = [
   {
     eyebrow: "Spring / Summer 2026",
-    titleTop: "Designed for",
+    // titleTop: "Designed for",
+    titleTop: "Style made",
     titleBottom: "the everyday.",
     description:
-      "Purposeful essentials with a quiet point of view. Made to move, built to last.",
+      // "Purposeful essentials with a quiet point of view. Made to move, built to last.",
+      "Thoughtfully chosen pieces. Timeless silhouettes. Everyday style that feels as good as it looks.",
     image:
       "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1400&q=90",
     note: "Soft structure\nfor warmer days",
