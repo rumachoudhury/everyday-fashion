@@ -32,10 +32,12 @@ export function Contact() {
     <section className="grid min-h-[720px] grid-cols-[42%_58%] bg-[#f7f7f3] max-md:grid-cols-1">
       <div className="bg-[#dfe2d7] px-[10%] py-20 max-sm:px-6">
         <p className="mb-5 text-[11px] font-semibold uppercase tracking-[.18em]">
-          Contact
+          {/* Contact */}
+          We'd love to hear from you
         </p>
         <h1 className="font-[Manrope] text-[clamp(48px,6vw,76px)] leading-none tracking-[-.06em]">
-          Let’s talk.
+          {/* Let’s talk. */}
+          Start a conversation.
         </h1>
         <p className="mt-8 max-w-[360px] leading-7 text-[#62665f]">
           Questions about an order, sizing, or collaboration? Our studio team
