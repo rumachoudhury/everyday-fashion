@@ -276,11 +276,13 @@ export function Home() {
 
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent p-8 text-white">
             <p className="mb-2 text-[11px] uppercase tracking-[.18em]">
-              01 / Daily uniform
+              {/* 01 / Daily uniform */}
+              01 / Everyday style
             </p>
 
             <h2 className="font-[Manrope] text-[38px] tracking-[-.04em]">
-              Easy essentials
+              {/* Easy essentials */}
+              Effortless essentials
             </h2>
           </div>
         </button>
@@ -310,7 +312,9 @@ export function Home() {
       <section className="mx-[4.5%] mb-[120px] grid min-h-[420px] place-items-center bg-[#ebece5] px-8 text-center max-sm:mx-4 max-sm:mb-20">
         <blockquote className="max-w-[820px]">
           <p className="mb-8 font-[Newsreader] text-[clamp(34px,5vw,64px)] italic leading-[1.05]">
-            “Clothes should feel considered, not complicated.”
+            {/* “Clothes should feel considered, not complicated.” */}
+            “Fashion is about feeling good, looking beautiful, and keeping
+            things simple.”
           </p>
 
           <footer className="border-0 text-[11px] uppercase tracking-[.18em]">
