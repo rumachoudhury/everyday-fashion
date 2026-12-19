@@ -26,7 +26,7 @@ export function Account() {
 
     try {
       const response = await fetch(
-        authMode === "register" ? "/api/register" : "/api/login",
+        authMode === "register" ? "/api/auth/register" : "/api/auth/login",
         {
           method: "POST",
           credentials: "include",
@@ -56,7 +56,7 @@ export function Account() {
 
   const handleSignOut = async () => {
     try {
-      const response = await fetch("/api/logout", {
+      const response = await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
       });
