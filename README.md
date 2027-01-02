@@ -147,6 +147,18 @@ DATABASE_PATH=/path/to/storefront.sqlite npm run dev:api
 
 For hosted deployments, SQLite requires persistent disk storage. The database file must not be placed on storage that is erased during restarts or redeployments.
 
+##
+
+Choose Connection pooling: ON for DATABASE_URL.
+
+For your two environment variables:
+
+DATABASE_URL → Pooling ON
+
+DATABASE_URL_UNPOOLED → Pooling OFF
+
+##
+
 ## API Reference
 
 ### General

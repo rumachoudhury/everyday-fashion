@@ -37,7 +37,9 @@ everyday-fashion.sqlite.backup
 .neon
 .vercel
 
-!.env.example
 
 # Environment files and secrets
+
+.env
+.env.*
 !.env.example
